@@ -1,4 +1,4 @@
 ---
 ---
 
-chore: update code owners
+chore: remove the code owners file

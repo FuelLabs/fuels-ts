@@ -28,7 +28,7 @@ If you would like to create an issue, please use the relevant [issue template](h
 1. The issue is assigned a milestone (e.g. `mainnet`, `post-launch`) and a prioritization label where `p0` is the highest priority and `p2` is the lowest priority
 1. The issue is assigned for development and should be moved to `In Progress`
 1. A pull request is made ready and the issue is now `In Review`
-1. The pull request needs approval by 3 core maintainers, these can be found in the [CODEOWNERS file](https://github.com/FuelLabs/fuels-ts/blob/master/.github/CODEOWNERS)
+1. The pull request needs approval by a core maintainer
 1. It can then be merged to `master` and included in a release
 1. The issue is closed automatically and it's status is moved to `Done`
 
