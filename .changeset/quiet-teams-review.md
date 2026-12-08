@@ -1,4 +1,4 @@
 ---
 ---
 
-chore: remove the code owners file
+chore: add a review policy file and remove the code owners file
