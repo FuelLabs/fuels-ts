@@ -33,7 +33,7 @@
   },
   "devDependencies": {
     "@types/markdown-it": "14.1.2",
-    "glob": "10.4.5",
+    "glob": "10.5.0",
     "markdown-it": "14.1.0",
     "nodemon": "3.1.9",
     "vitepress-plugin-search": "1.0.4-alpha.22",
