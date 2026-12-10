@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   environments:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright 1.50.1 does not support Ubuntu 26.04
     # name will be node@<version> or browser
     name: ${{ matrix.env.display-name }}
     strategy:
@@ -57,7 +57,7 @@ jobs:
           overwrite: true
 
   integration:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright 1.50.1 does not support Ubuntu 26.04
     timeout-minutes: 25
     env:
       NPM_DIST_TAG: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'next' }}
@@ -154,7 +154,7 @@ jobs:
   coverage_baseline:
     name: Coverage baseline
     if: github.event_name == 'pull_request' && github.base_ref == 'master'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright 1.50.1 does not support Ubuntu 26.04
     timeout-minutes: 60
     permissions:
       contents: read
