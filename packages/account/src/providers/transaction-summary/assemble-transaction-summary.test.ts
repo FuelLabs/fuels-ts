@@ -1,4 +1,7 @@
+import { Address } from '@fuel-ts/address';
 import { BN, bn } from '@fuel-ts/math';
+import { PolicyType } from '@fuel-ts/transactions';
+import type { Transaction } from '@fuel-ts/transactions';
 import { arrayify } from '@fuel-ts/utils';
 
 import {
@@ -13,12 +16,18 @@ import {
   MOCK_FAILURE_STATUS,
   MOCK_SUBMITTED_STATUS,
   MOCK_SQUEEZEDOUT_STATUS,
+  MOCK_OUTPUT_CHANGE,
+  MOCK_PRECONFIRMATION_SUCCESS_STATUS,
 } from '../../../test/fixtures/transaction-summary';
 import { setupTestProviderAndWallets } from '../../test-utils';
 import type { GasCosts } from '../provider';
+import { ScriptTransactionRequest } from '../transaction-request';
 import type { TransactionResultReceipt } from '../transaction-response';
 
-import { assembleTransactionSummary } from './assemble-transaction-summary';
+import {
+  assemblePreConfirmationTransactionSummary,
+  assembleTransactionSummary,
+} from './assemble-transaction-summary';
 import * as calculateTransactionFeeMod from './calculate-tx-fee-for-summary';
 import type { GraphqlTransactionStatus, Operation } from './types';
 
@@ -188,5 +197,106 @@ describe('TransactionSummary', () => {
     };
 
     runTest(MOCK_SQUEEZEDOUT_STATUS, expected, await provider.getBaseAssetId());
+  });
+
+  describe('fee asset', () => {
+    const baseAssetId = MOCK_OUTPUT_CHANGE.assetId;
+    const feeAssetId = `0x${'2a'.repeat(32)}`;
+    const maxFee = bn(5000);
+
+    const withFeeAsset = (outputIndex: number): Transaction => ({
+      ...MOCK_TRANSACTION,
+      outputs: [
+        ...(MOCK_TRANSACTION.outputs ?? []),
+        { ...MOCK_OUTPUT_CHANGE, assetId: feeAssetId },
+      ],
+      policyTypes: PolicyType.MaxFee + PolicyType.FeeAsset,
+      policies: [
+        { type: PolicyType.MaxFee, data: maxFee },
+        { type: PolicyType.FeeAsset, data: bn(outputIndex) },
+      ],
+    });
+
+    const assemble = (tx: Transaction, status: GraphqlTransactionStatus) =>
+      assembleTransactionSummary({
+        id,
+        gasPerByte,
+        gasPriceFactor,
+        transaction: tx,
+        transactionBytes,
+        receipts,
+        gqlTransactionStatus: status,
+        maxInputs,
+        // @ts-expect-error This is not defined..
+        gasCosts,
+        abiMap: {},
+        maxGasPerTx,
+        gasPrice: bn(1),
+        baseAssetId,
+      });
+
+    it('uses the base asset for a transaction without the policy', () => {
+      mockCalculateTransactionFee();
+
+      const summary = assemble(MOCK_TRANSACTION, MOCK_SUCCESS_STATUS);
+
+      expect(summary.feeAssetId).toBe(baseAssetId);
+      expect(summary.fee.toString()).toBe(MOCK_SUCCESS_STATUS.totalFee);
+    });
+
+    it('uses the asset of the selected Change output and the exact totalFee', () => {
+      const { calculateTransactionFee } = mockCalculateTransactionFee();
+
+      const success = assemble(withFeeAsset(3), MOCK_SUCCESS_STATUS);
+      const failure = assemble(withFeeAsset(3), MOCK_FAILURE_STATUS);
+
+      expect(success.feeAssetId).toBe(feeAssetId);
+      expect(success.fee.toString()).toBe(MOCK_SUCCESS_STATUS.totalFee);
+      expect(failure.feeAssetId).toBe(feeAssetId);
+      expect(failure.fee.toString()).toBe(MOCK_FAILURE_STATUS.totalFee);
+      expect(calculateTransactionFee).not.toHaveBeenCalled();
+    });
+
+    it('falls back to the signed MaxFee, not the base gas price, without totalFee', () => {
+      const { calculateTransactionFee } = mockCalculateTransactionFee();
+
+      const summary = assemble(withFeeAsset(3), MOCK_SUBMITTED_STATUS);
+
+      expect(summary.feeAssetId).toBe(feeAssetId);
+      expect(summary.fee.toString()).toBe(maxFee.toString());
+      expect(calculateTransactionFee).not.toHaveBeenCalled();
+    });
+
+    it('estimates the fee from the gas price for an explicit base-asset policy', () => {
+      const { calculateTransactionFee } = mockCalculateTransactionFee();
+
+      const summary = assemble(withFeeAsset(2), MOCK_SUBMITTED_STATUS);
+
+      expect(summary.feeAssetId).toBe(baseAssetId);
+      expect(calculateTransactionFee).toHaveBeenCalledTimes(1);
+    });
+
+    it('reads the preconfirmation fee asset from the signed request', () => {
+      const request = new ScriptTransactionRequest({ maxFee, feeAssetOutputIndex: 0 });
+      request.addChangeOutput(Address.fromRandom(), feeAssetId);
+
+      const withRequest = assemblePreConfirmationTransactionSummary({
+        id,
+        gqlTransactionStatus: MOCK_PRECONFIRMATION_SUCCESS_STATUS,
+        maxInputs,
+        baseAssetId,
+        transactionRequest: request,
+      });
+      const withoutRequest = assemblePreConfirmationTransactionSummary({
+        id,
+        gqlTransactionStatus: MOCK_PRECONFIRMATION_SUCCESS_STATUS,
+        maxInputs,
+        baseAssetId,
+      });
+
+      expect(withRequest.feeAssetId).toBe(feeAssetId);
+      expect(withRequest.fee?.toString()).toBe(MOCK_PRECONFIRMATION_SUCCESS_STATUS.totalFee);
+      expect(withoutRequest.feeAssetId).toBeUndefined();
+    });
   });
 });

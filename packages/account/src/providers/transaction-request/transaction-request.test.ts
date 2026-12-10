@@ -1,6 +1,8 @@
 import { Address } from '@fuel-ts/address';
 import { ZeroBytes32 } from '@fuel-ts/address/configs';
 import { randomBytes } from '@fuel-ts/crypto';
+import { ErrorCode, FuelError } from '@fuel-ts/errors';
+import { expectToThrowFuelError } from '@fuel-ts/errors/test-utils';
 import { bn, toNumber } from '@fuel-ts/math';
 import { PolicyType, TransactionType, UpgradePurposeTypeEnum } from '@fuel-ts/transactions';
 import { concat, hexlify } from '@fuel-ts/utils';
@@ -305,6 +307,52 @@ describe('TransactionRequest', () => {
       expect(ownerPolicy?.type).toBe(PolicyType.Owner);
       expect(ownerPolicy?.data.toNumber()).toBe(999);
       expect(ownerPolicy?.data.constructor.name).toBe('BN');
+    });
+
+    it('should include FeeAsset policy on a Script when feeAssetOutputIndex is provided', () => {
+      const txRequest = new ScriptTransactionRequest({
+        maxFee: 1000,
+        ownerInputIndex: 1,
+        feeAssetOutputIndex: 2,
+      });
+
+      const result = BaseTransactionRequest.getPolicyMeta(txRequest);
+
+      expect(result.policyTypes).toBe(PolicyType.MaxFee + PolicyType.Owner + PolicyType.FeeAsset);
+      const feeAssetPolicy = result.policies.find((p) => p.type === PolicyType.FeeAsset);
+      expect(feeAssetPolicy?.data.toNumber()).toBe(2);
+    });
+
+    it('should keep feeAssetOutputIndex through transactionRequestify and the transaction ID', () => {
+      const txRequest = new ScriptTransactionRequest({ maxFee: 1000, feeAssetOutputIndex: 0 });
+      txRequest.addChangeOutput(Address.fromRandom(), ASSET_A);
+
+      const json = JSON.parse(JSON.stringify(txRequest.toJSON()));
+      const copy = transactionRequestify(json);
+
+      expect(copy.feeAssetOutputIndex).toBe(0);
+      expect(copy.getTransactionId(0)).toBe(txRequest.getTransactionId(0));
+
+      const withoutPolicy = transactionRequestify({ ...json, feeAssetOutputIndex: undefined });
+      expect(withoutPolicy.getTransactionId(0)).not.toBe(txRequest.getTransactionId(0));
+    });
+
+    it('should reject the FeeAsset policy on non-Script transactions', async () => {
+      const txRequest = transactionRequestify({
+        type: TransactionType.Blob,
+        blobId: ZeroBytes32,
+        witnessIndex: 0,
+        witnesses: [ZeroBytes32],
+        feeAssetOutputIndex: 0,
+      });
+
+      await expectToThrowFuelError(
+        () => BaseTransactionRequest.getPolicyMeta(txRequest),
+        new FuelError(
+          ErrorCode.INVALID_POLICY_TYPE,
+          'The SDK sets the FeeAsset policy on Script requests only.'
+        )
+      );
     });
   });
 });

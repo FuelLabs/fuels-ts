@@ -3,7 +3,7 @@ import { Address, addressify } from '@fuel-ts/address';
 import type { AddressInput, AddressLike } from '@fuel-ts/address';
 import { ZeroBytes32 } from '@fuel-ts/address/configs';
 import { randomBytes } from '@fuel-ts/crypto';
-import { FuelError } from '@fuel-ts/errors';
+import { ErrorCode, FuelError } from '@fuel-ts/errors';
 import type { BN, BigNumberish } from '@fuel-ts/math';
 import { bn } from '@fuel-ts/math';
 import type {
@@ -80,7 +80,12 @@ export interface BaseTransactionRequestLike {
   expiration?: number;
   /** The index of the owner input */
   ownerInputIndex?: number;
-  /** The maximum fee payable by this transaction using BASE_ASSET. */
+  /**
+   * Index of the Change output whose asset pays the fee (`FeeAsset` policy).
+   * The SDK sets this policy on Script requests only. When unset, the fee is paid in the base asset.
+   */
+  feeAssetOutputIndex?: number;
+  /** The maximum fee payable by this transaction, in the fee asset. */
   maxFee?: BigNumberish;
   /** The maximum amount of witness data allowed for the transaction */
   witnessLimit?: BigNumberish;
@@ -128,7 +133,18 @@ export abstract class BaseTransactionRequest implements BaseTransactionRequestLi
   expiration?: number;
   /** The index of the owner input */
   ownerInputIndex?: number;
-  /** The maximum fee payable by this transaction using BASE_ASSET. */
+  /**
+   * Index of the Change output whose asset pays the fee (`FeeAsset` policy).
+   * The SDK sets this policy on Script requests only. When unset, the fee is paid in the base asset.
+   *
+   * On a node with fee assets enabled, `provider.assembleTx` funds the fee asset and prices
+   * `maxFee` in it. The SDK's other estimation helpers (`getTransactionCost`, `estimateAndFund`,
+   * `fund` with `updateMaxFee`, and `estimateTxDependencies` when it adds missing outputs) price
+   * `maxFee` in the base asset and overwrite it, so send such requests with
+   * `estimateTxDependencies: false`.
+   */
+  feeAssetOutputIndex?: number;
+  /** The maximum fee payable by this transaction, in the fee asset. */
   maxFee: BN;
   /** The maximum amount of witness data allowed for the transaction */
   witnessLimit?: BN | undefined;
@@ -154,6 +170,7 @@ export abstract class BaseTransactionRequest implements BaseTransactionRequestLi
     maturity,
     expiration,
     ownerInputIndex,
+    feeAssetOutputIndex,
     maxFee,
     witnessLimit,
     inputs,
@@ -166,6 +183,7 @@ export abstract class BaseTransactionRequest implements BaseTransactionRequestLi
     this.expiration = expiration && expiration > 0 ? expiration : undefined;
     this.witnessLimit = isDefined(witnessLimit) ? bn(witnessLimit) : undefined;
     this.ownerInputIndex = ownerInputIndex ?? undefined;
+    this.feeAssetOutputIndex = feeAssetOutputIndex ?? undefined;
     this.maxFee = bn(maxFee);
     this.inputs = inputs ?? [];
     this.outputs = outputs ?? [];
@@ -203,6 +221,17 @@ export abstract class BaseTransactionRequest implements BaseTransactionRequestLi
     if (isDefined(req.ownerInputIndex)) {
       policyTypes += PolicyType.Owner;
       policies.push({ data: bn(req.ownerInputIndex), type: PolicyType.Owner });
+    }
+
+    if (isDefined(req.feeAssetOutputIndex)) {
+      if (req.type !== TransactionType.Script) {
+        throw new FuelError(
+          ErrorCode.INVALID_POLICY_TYPE,
+          'The SDK sets the FeeAsset policy on Script requests only.'
+        );
+      }
+      policyTypes += PolicyType.FeeAsset;
+      policies.push({ data: bn(req.feeAssetOutputIndex), type: PolicyType.FeeAsset });
     }
 
     return {

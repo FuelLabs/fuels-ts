@@ -200,6 +200,30 @@ describe('PoliciesCoder', () => {
       );
     });
 
+    it('should encode policy correctly (FeeAsset)', () => {
+      const policies: Policy[] = [{ type: PolicyType.FeeAsset, data: bn(2) }];
+      const encoded = new PoliciesCoder().encode(policies);
+
+      expect(encoded).toStrictEqual(Uint8Array.from([0, 0, 0, 0, 0, 0, 0, 2]));
+    });
+
+    it('should encode the FeeAsset word last, in ascending policy-bit order', () => {
+      const policies: Policy[] = [
+        { type: PolicyType.FeeAsset, data: bn(1) },
+        { type: PolicyType.Owner, data: bn(3) },
+        { type: PolicyType.Tip, data: bn(28) },
+        { type: PolicyType.MaxFee, data: bn(199) },
+      ];
+      const encoded = new PoliciesCoder().encode(policies);
+
+      expect(encoded).toStrictEqual(
+        Uint8Array.from([
+          0, 0, 0, 0, 0, 0, 0, 28, 0, 0, 0, 0, 0, 0, 0, 199, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0,
+          0, 0, 1,
+        ])
+      );
+    });
+
     it('should throw an error when a duplicated policy is found', async () => {
       const policies: Policy[] = [
         { type: PolicyType.MaxFee, data: bn(199) },
@@ -524,24 +548,83 @@ describe('PoliciesCoder', () => {
       ]);
     });
 
-    it('should handle unknown policy type 64 and 128', () => {
+    it('should decode feeAsset', () => {
+      // outputIndex is 3
+      const byteArr = [0, 0, 0, 0, 0, 0, 0, 3];
+      const data = Uint8Array.from(byteArr);
+
+      // bitfield is 64 representing feeAsset
+      const policyTypes = PolicyType.FeeAsset;
+      expect(policyTypes).toBe(64);
+
+      const [policies, offset] = new PoliciesCoder().decode(data, 0, policyTypes);
+
+      expect(policies).toStrictEqual([{ type: PolicyType.FeeAsset, data: bn(byteArr) }]);
+      expect(offset).toBe(8);
+    });
+
+    it('should handle unknown policy types 128 and 256 after feeAsset', () => {
       const tipByteArr = [0, 0, 0, 0, 0, 0, 0, 100];
+      const feeAssetByteArr = [0, 0, 0, 0, 0, 0, 0, 1];
       const unknownPolicyByteArr = [0, 0, 0, 0, 0, 0, 0, 200];
       const unknown2PolicyByteArr = [0, 0, 0, 0, 0, 0, 1, 200];
       const data = Uint8Array.from([
         ...tipByteArr,
+        ...feeAssetByteArr,
         ...unknownPolicyByteArr,
         ...unknown2PolicyByteArr,
       ]);
 
-      // bitfield is 64 representing all policy types + unknown policy type 64 + unknown policy type 128
-      const policyTypes = PolicyType.Tip + 64 + 128;
-      expect(policyTypes).toBe(193);
+      const policyTypes = PolicyType.Tip + PolicyType.FeeAsset + 128 + 256;
+      expect(policyTypes).toBe(449);
 
       const [policies, offset] = new PoliciesCoder().decode(data, 0, policyTypes);
 
-      expect(policies).toHaveLength(1);
-      expect(offset).toBe(24);
+      expect(policies).toStrictEqual([
+        { type: PolicyType.Tip, data: bn(tipByteArr) },
+        { type: PolicyType.FeeAsset, data: bn(feeAssetByteArr) },
+      ]);
+      expect(offset).toBe(32);
+    });
+  });
+
+  describe('FeeAsset round trip', () => {
+    const otherPolicies: Policy[] = [
+      { type: PolicyType.Tip, data: bn(28) },
+      { type: PolicyType.WitnessLimit, data: bn(87) },
+      { type: PolicyType.Maturity, data: 26 },
+      { type: PolicyType.MaxFee, data: bn(199) },
+      { type: PolicyType.Expiration, data: 2000000 },
+      { type: PolicyType.Owner, data: bn(5) },
+    ];
+    const feeAsset: Policy = { type: PolicyType.FeeAsset, data: bn(2) };
+
+    const values = (policies: Policy[]) =>
+      policies.map(({ type, data }) => ({ type, data: data.toString() }));
+
+    const roundTrip = (policies: Policy[]) => {
+      const policyTypes = policies.reduce((bits, { type }) => bits | type, 0);
+      const encoded = new PoliciesCoder().encode([...policies]);
+      const [decoded, offset] = new PoliciesCoder().decode(encoded, 0, policyTypes);
+
+      expect(offset).toBe(encoded.length);
+      expect(values(decoded)).toStrictEqual(values(policies));
+      expect(new PoliciesCoder().encode(decoded)).toStrictEqual(encoded);
+    };
+
+    it('alone', () => {
+      roundTrip([feeAsset]);
+    });
+
+    it.each(otherPolicies.map((policy) => [PolicyType[policy.type], policy] as const))(
+      'with %s',
+      (_, policy) => {
+        roundTrip([policy, feeAsset]);
+      }
+    );
+
+    it('with every other policy', () => {
+      roundTrip([...otherPolicies, feeAsset]);
     });
   });
 });

@@ -8,6 +8,7 @@ import type { TransactionResultReceipt } from '../transaction-response';
 import { getGasUsedFromReceipts } from '../utils';
 
 import { calculateTXFeeForSummary } from './calculate-tx-fee-for-summary';
+import { getFeeAssetIdFromTransaction } from './fee-asset';
 import {
   getOperations,
   getTransactionTypeName,
@@ -89,9 +90,16 @@ export function assembleTransactionSummary<TTransactionType = void>(
   const { isStatusFailure, isStatusPending, isStatusSuccess, blockId, status, time, totalFee } =
     processGraphqlStatus(gqlTransactionStatus);
 
-  const fee =
-    totalFee ??
-    calculateTXFeeForSummary({
+  const feeAssetId = getFeeAssetIdFromTransaction(transaction, baseAssetId) ?? baseAssetId;
+
+  let fee = totalFee;
+  if (!fee && feeAssetId !== baseAssetId) {
+    // The gas price is denominated in the base asset, so the SDK cannot compute a fee in another
+    // asset. Fall back to the signed `MaxFee`, the most the transaction can pay in its fee asset.
+    fee = bn(transaction.policies?.find((policy) => policy.type === PolicyType.MaxFee)?.data);
+  }
+  if (!fee) {
+    fee = calculateTXFeeForSummary({
       gasPrice,
       rawPayload,
       tip,
@@ -104,6 +112,7 @@ export function assembleTransactionSummary<TTransactionType = void>(
         },
       },
     });
+  }
 
   const mintedAssets = extractMintedAssetsFromReceipts(receipts);
   const burnedAssets = extractBurnedAssetsFromReceipts(receipts);
@@ -118,6 +127,7 @@ export function assembleTransactionSummary<TTransactionType = void>(
     id,
     tip,
     fee,
+    feeAssetId,
     gasUsed,
     operations,
     type: typeName,
@@ -163,6 +173,7 @@ export function assemblePreConfirmationTransactionSummary(
   let gasUsed: BN | undefined;
   let tip: BN | undefined;
   let transaction: Transaction | undefined;
+  let feeAssetId: string | undefined;
   let mintedAssets: MintedAsset[] | undefined;
   let burnedAssets: BurnedAsset[] | undefined;
 
@@ -189,6 +200,7 @@ export function assemblePreConfirmationTransactionSummary(
     transaction = transactionRequest.toTransaction();
     type = getTransactionTypeName(transaction.type);
     tip = bn(transaction.policies?.find((policy) => policy.type === PolicyType.Tip)?.data);
+    feeAssetId = getFeeAssetIdFromTransaction(transaction, baseAssetId);
 
     if (receipts) {
       const rawPayload = hexlify(new TransactionCoder().encode(transaction));
@@ -209,6 +221,7 @@ export function assemblePreConfirmationTransactionSummary(
   const transactionSummary: PreConfirmationTransactionSummary = {
     id,
     fee: totalFee,
+    feeAssetId,
     type,
     status,
     receipts,
