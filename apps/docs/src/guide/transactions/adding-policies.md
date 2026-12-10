@@ -22,6 +22,12 @@ The maximum amount you're willing to pay for the transaction using the base asse
 
 Block number after which the transaction can no longer be included in the blockchain.
 
+### Fee Asset
+
+The index of the Change output whose asset pays the fee, set with `feeAssetOutputIndex` on a script request. When set, `tip` and `maxFee` are amounts of that asset. The SDK sets this policy on script requests only, and the node must have fee assets enabled. Without the policy, the fee is paid in the base asset.
+
+On such a node, `provider.assembleTx` funds the fee asset and prices `maxFee` in it. The other estimation helpers (`getTransactionCost`, `estimateAndFund`, `fund` with `updateMaxFee`, and `estimateTxDependencies` when it adds missing outputs) price `maxFee` in the base asset and overwrite it. Send these requests with `estimateTxDependencies: false`. Transaction summaries report the asset in `feeAssetId`.
+
 ## Setting Transaction Policies
 
 The following snippet shows which transaction parameters correspond to which policies:
