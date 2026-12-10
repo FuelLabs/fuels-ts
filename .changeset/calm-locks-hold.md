@@ -1,6 +1,7 @@
 ---
 "@fuel-ts/abi-typegen": patch
 "@fuel-ts/math": patch
+"@fuel-ts/utils": patch
 "create-fuels": patch
 "fuels": patch
 ---
