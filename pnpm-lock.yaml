@@ -46,8 +46,8 @@ importers:
         specifier: 1.0.2
         version: 1.0.2(nyc@17.1.0)
       '@playwright/test':
-        specifier: 1.50.1
-        version: 1.50.1
+        specifier: 1.65.2
+        version: 1.65.2
       '@types/node':
         specifier: 22.13.5
         version: 22.13.5
@@ -65,7 +65,7 @@ importers:
         version: 6.21.0(eslint@8.57.0)(typescript@5.7.3)
       '@vitest/browser':
         specifier: 3.0.9
-        version: 3.0.9(@types/node@22.13.5)(bufferutil@4.0.9)(playwright@1.50.1)(typescript@5.7.3)(utf-8-validate@6.0.4)(vite@6.1.6(@types/node@22.13.5)(jiti@2.4.2)(lightningcss@1.29.1)(terser@5.42.0)(tsx@4.19.3)(yaml@2.8.0))(vitest@3.0.9)(webdriverio@9.0.9(bufferutil@4.0.9)(utf-8-validate@6.0.4))
+        version: 3.0.9(@types/node@22.13.5)(bufferutil@4.0.9)(playwright@1.65.2)(typescript@5.7.3)(utf-8-validate@6.0.4)(vite@6.1.6(@types/node@22.13.5)(jiti@2.4.2)(lightningcss@1.29.1)(terser@5.42.0)(tsx@4.19.3)(yaml@2.8.0))(vitest@3.0.9)(webdriverio@9.0.9(bufferutil@4.0.9)(utf-8-validate@6.0.4))
       '@vitest/coverage-istanbul':
         specifier: 3.0.9
         version: 3.0.9(vitest@3.0.9(@types/debug@4.1.12)(@types/node@22.13.5)(@vitest/browser@3.0.9)(jiti@2.4.2)(jsdom@16.7.0(bufferutil@4.0.9)(utf-8-validate@6.0.4))(lightningcss@1.29.1)(msw@2.7.3(@types/node@22.13.5)(typescript@5.7.3))(terser@5.42.0)(tsx@4.19.3)(yaml@2.8.0))
@@ -209,8 +209,8 @@ importers:
         specifier: 9.24.0
         version: 9.24.0
       '@playwright/test':
-        specifier: 1.50.1
-        version: 1.50.1
+        specifier: 1.65.2
+        version: 1.65.2
       '@tailwindcss/postcss':
         specifier: 4.0.8
         version: 4.0.8
@@ -295,7 +295,7 @@ importers:
         version: link:../../packages/fuels
       next:
         specifier: 15.5.29
-        version: 15.5.29(@babel/core@7.27.4)(@playwright/test@1.50.1)(@types/node@22.13.5)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
+        version: 15.5.29(@babel/core@7.27.4)(@playwright/test@1.65.2)(@types/node@22.13.5)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
       react:
         specifier: 19.0.0
         version: 19.0.0
@@ -384,7 +384,7 @@ importers:
         version: link:../../packages/fuels
       next:
         specifier: 15.5.29
-        version: 15.5.29(@babel/core@7.27.4)(@playwright/test@1.50.1)(@types/node@22.13.5)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
+        version: 15.5.29(@babel/core@7.27.4)(@playwright/test@1.65.2)(@types/node@22.13.5)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
       react:
         specifier: 19.0.0
         version: 19.0.0
@@ -1123,7 +1123,7 @@ importers:
         version: link:../../packages/fuels
       next:
         specifier: 15.5.29
-        version: 15.5.29(@babel/core@7.27.4)(@playwright/test@1.50.1)(@types/node@22.13.5)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
+        version: 15.5.29(@babel/core@7.27.4)(@playwright/test@1.65.2)(@types/node@22.13.5)(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
       react:
         specifier: 19.0.0
         version: 19.0.0
@@ -1135,8 +1135,8 @@ importers:
         version: 11.0.3(react-dom@19.0.0(react@19.0.0))(react@19.0.0)
     devDependencies:
       '@playwright/test':
-        specifier: 1.50.1
-        version: 1.50.1
+        specifier: 1.65.2
+        version: 1.65.2
       '@tailwindcss/postcss':
         specifier: 4.0.8
         version: 4.0.8
@@ -1208,8 +1208,8 @@ importers:
         specifier: 9.24.0
         version: 9.24.0
       '@playwright/test':
-        specifier: 1.50.1
-        version: 1.50.1
+        specifier: 1.65.2
+        version: 1.65.2
       '@tailwindcss/postcss':
         specifier: 4.0.8
         version: 4.0.8
@@ -4162,9 +4162,9 @@ packages:
     resolution: {integrity: sha512-cq8o4cWH0ibXh9VGi5P20Tu9XF/0fFXl9EUinr9QfTM7a7p0oTA4iJRCQWppXR1Pg8dSM0UCItCkPwsk9qWWYA==}
     engines: {node: ^12.20.0 || ^14.18.0 || >=16.0.0}
 
-  '@playwright/test@1.50.1':
-    resolution: {integrity: sha512-Jii3aBg+CEDpgnuDxEp/h7BimHcUTDlpEtce89xEumlJ5ef2hqepZ+PWp1DDpYC/VO9fmWVI1IlEaoI5fK9FXQ==}
-    engines: {node: '>=18'}
+  '@playwright/test@1.65.2':
+    resolution: {integrity: sha512-YCNiTHPXCL7V3SOXfjAW27WcmwhqtInvsSbz8by1nRKZ7n6/GGgZfXtEx2ALLs+yUpiMptPFCT9V4HskTVw8Tg==}
+    engines: {node: '>=20'}
     hasBin: true
 
   '@polka/url@1.0.0-next.24':
@@ -7923,11 +7923,6 @@ packages:
   fs.realpath@1.0.0:
     resolution: {integrity: sha512-OO0pH2lK6a0hZnAdau5ItzHPI6pUlvI7jMVnxUQRtw4owF2wk8lOSabtGDCTP4Ggrg2MbGnWO9X8K1t4+fGMDw==}
 
-  fsevents@2.3.2:
-    resolution: {integrity: sha512-xiqMQR4xAeHTuB9uWm+fFRcIOgKBMiOBP+eXiyT7jsgVCq1bkVygt00oASowB7EdtpOHaaPgKt812P9ab+DDKA==}
-    engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
-    os: [darwin]
-
   fsevents@2.3.3:
     resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
@@ -10132,14 +10127,14 @@ packages:
   pkg-types@1.1.3:
     resolution: {integrity: sha512-+JrgthZG6m3ckicaOB74TwQ+tBWsFl3qVQg7mN8ulwSOElJ7gBhKzj2VkCPnZ4NlF6kEquYU+RIYNVAvzd54UA==}
 
-  playwright-core@1.50.1:
-    resolution: {integrity: sha512-ra9fsNWayuYumt+NiM069M6OkcRb1FZSK8bgi66AtpFoWkg2+y0bJSNmkFrWhMbEBbVKC/EruAHH3g0zmtwGmQ==}
-    engines: {node: '>=18'}
+  playwright-core@1.65.2:
+    resolution: {integrity: sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==}
+    engines: {node: '>=20'}
     hasBin: true
 
-  playwright@1.50.1:
-    resolution: {integrity: sha512-G8rwsOQJ63XG6BbKj2w5rHeavFjy5zynBA9zsJMMtBoe/Uf757oG12NXz6e6OirF7RCrTVAKFXbLmn1RbL7Qaw==}
-    engines: {node: '>=18'}
+  playwright@1.65.2:
+    resolution: {integrity: sha512-Bfg9lfUnqknFzjWrvz2GMckl656TWYwDHiR+T8MQK1V+Sp1D+ODuxpcsnMQ31BYH+LBiKs6kXRMInesqO8F41w==}
+    engines: {node: '>=20'}
     hasBin: true
 
   pngjs@3.4.0:
@@ -16862,9 +16857,9 @@ snapshots:
 
   '@pkgr/core@0.1.1': {}
 
-  '@playwright/test@1.50.1':
+  '@playwright/test@1.65.2':
     dependencies:
-      playwright: 1.50.1
+      playwright: 1.65.2
 
   '@polka/url@1.0.0-next.24': {}
 
@@ -18544,7 +18539,7 @@ snapshots:
       vite: 5.4.19(@types/node@22.13.5)(lightningcss@1.29.1)(terser@5.42.0)
       vue: 3.5.13(typescript@5.7.3)
 
-  '@vitest/browser@3.0.9(@types/node@22.13.5)(bufferutil@4.0.9)(playwright@1.50.1)(typescript@5.7.3)(utf-8-validate@5.0.10)(vite@6.1.6(@types/node@22.13.5)(jiti@2.4.2)(lightningcss@1.29.1)(terser@5.42.0)(tsx@4.19.3)(yaml@2.8.0))(vitest@3.0.9)(webdriverio@9.0.9(bufferutil@4.0.9)(utf-8-validate@6.0.4))':
+  '@vitest/browser@3.0.9(@types/node@22.13.5)(bufferutil@4.0.9)(playwright@1.65.2)(typescript@5.7.3)(utf-8-validate@5.0.10)(vite@6.1.6(@types/node@22.13.5)(jiti@2.4.2)(lightningcss@1.29.1)(terser@5.42.0)(tsx@4.19.3)(yaml@2.8.0))(vitest@3.0.9)(webdriverio@9.0.9(bufferutil@4.0.9)(utf-8-validate@6.0.4))':
     dependencies:
       '@testing-library/dom': 10.4.0
       '@testing-library/user-event': 14.6.1(@testing-library/dom@10.4.0)
@@ -18557,7 +18552,7 @@ snapshots:
       vitest: 3.0.9(@types/debug@4.1.12)(@types/node@22.13.5)(@vitest/browser@3.0.9)(jiti@2.4.2)(jsdom@16.7.0(bufferutil@4.0.9)(utf-8-validate@5.0.10))(lightningcss@1.29.1)(msw@2.7.3(@types/node@22.13.5)(typescript@5.7.3))(terser@5.42.0)(tsx@4.19.3)(yaml@2.8.0)
       ws: 8.18.1(bufferutil@4.0.9)(utf-8-validate@5.0.10)
     optionalDependencies:
-      playwright: 1.50.1
+      playwright: 1.65.2
       webdriverio: 9.0.9(bufferutil@4.0.9)(utf-8-validate@6.0.4)
     transitivePeerDependencies:
       - '@types/node'
@@ -18567,7 +18562,7 @@ snapshots:
       - vite
     optional: true
 
-  '@vitest/browser@3.0.9(@types/node@22.13.5)(bufferutil@4.0.9)(playwright@1.50.1)(typescript@5.7.3)(utf-8-validate@6.0.4)(vite@6.1.6(@types/node@22.13.5)(jiti@2.4.2)(lightningcss@1.29.1)(terser@5.42.0)(tsx@4.19.3)(yaml@2.8.0))(vitest@3.0.9)(webdriverio@9.0.9(bufferutil@4.0.9)(utf-8-validate@6.0.4))':
+  '@vitest/browser@3.0.9(@types/node@22.13.5)(bufferutil@4.0.9)(playwright@1.65.2)(typescript@5.7.3)(utf-8-validate@6.0.4)(vite@6.1.6(@types/node@22.13.5)(jiti@2.4.2)(lightningcss@1.29.1)(terser@5.42.0)(tsx@4.19.3)(yaml@2.8.0))(vitest@3.0.9)(webdriverio@9.0.9(bufferutil@4.0.9)(utf-8-validate@6.0.4))':
     dependencies:
       '@testing-library/dom': 10.4.0
       '@testing-library/user-event': 14.6.1(@testing-library/dom@10.4.0)
@@ -18580,7 +18575,7 @@ snapshots:
       vitest: 3.0.9(@types/debug@4.1.12)(@types/node@22.13.5)(@vitest/browser@3.0.9)(jiti@2.4.2)(jsdom@16.7.0(bufferutil@4.0.9)(utf-8-validate@6.0.4))(lightningcss@1.29.1)(msw@2.7.3(@types/node@22.13.5)(typescript@5.7.3))(terser@5.42.0)(tsx@4.19.3)(yaml@2.8.0)
       ws: 8.18.1(bufferutil@4.0.9)(utf-8-validate@6.0.4)
     optionalDependencies:
-      playwright: 1.50.1
+      playwright: 1.65.2
       webdriverio: 9.0.9(bufferutil@4.0.9)(utf-8-validate@6.0.4)
     transitivePeerDependencies:
       - '@types/node'
@@ -22617,9 +22612,6 @@ snapshots:
 
   fs.realpath@1.0.0: {}
 
-  fsevents@2.3.2:
-    optional: true
-
   fsevents@2.3.3:
     optional: true
 
@@ -24642,7 +24634,7 @@ snapshots:
 
   netmask@2.0.2: {}
 
-  next@15.5.29(@babel/core@7.27.4)(@playwright/test@1.50.1)(@types/node@22.13.5)(react-dom@19.0.0(react@19.0.0))(react@19.0.0):
+  next@15.5.29(@babel/core@7.27.4)(@playwright/test@1.65.2)(@types/node@22.13.5)(react-dom@19.0.0(react@19.0.0))(react@19.0.0):
     dependencies:
       '@next/env': 15.5.29
       '@swc/helpers': 0.5.15
@@ -24660,7 +24652,7 @@ snapshots:
       '@next/swc-linux-x64-musl': 15.5.29
       '@next/swc-win32-arm64-msvc': 15.5.29
       '@next/swc-win32-x64-msvc': 15.5.29
-      '@playwright/test': 1.50.1
+      '@playwright/test': 1.65.2
       sharp: 0.35.6(@types/node@22.13.5)
     transitivePeerDependencies:
       - '@babel/core'
@@ -25326,13 +25318,11 @@ snapshots:
       mlly: 1.7.1
       pathe: 1.1.2
 
-  playwright-core@1.50.1: {}
+  playwright-core@1.65.2: {}
 
-  playwright@1.50.1:
+  playwright@1.65.2:
     dependencies:
-      playwright-core: 1.50.1
-    optionalDependencies:
-      fsevents: 2.3.2
+      playwright-core: 1.65.2
 
   pngjs@3.4.0: {}
 
@@ -27663,7 +27653,7 @@ snapshots:
     optionalDependencies:
       '@types/debug': 4.1.12
       '@types/node': 22.13.5
-      '@vitest/browser': 3.0.9(@types/node@22.13.5)(bufferutil@4.0.9)(playwright@1.50.1)(typescript@5.7.3)(utf-8-validate@5.0.10)(vite@6.1.6(@types/node@22.13.5)(jiti@2.4.2)(lightningcss@1.29.1)(terser@5.42.0)(tsx@4.19.3)(yaml@2.8.0))(vitest@3.0.9)(webdriverio@9.0.9(bufferutil@4.0.9)(utf-8-validate@6.0.4))
+      '@vitest/browser': 3.0.9(@types/node@22.13.5)(bufferutil@4.0.9)(playwright@1.65.2)(typescript@5.7.3)(utf-8-validate@5.0.10)(vite@6.1.6(@types/node@22.13.5)(jiti@2.4.2)(lightningcss@1.29.1)(terser@5.42.0)(tsx@4.19.3)(yaml@2.8.0))(vitest@3.0.9)(webdriverio@9.0.9(bufferutil@4.0.9)(utf-8-validate@6.0.4))
       jsdom: 16.7.0(bufferutil@4.0.9)(utf-8-validate@5.0.10)
     transitivePeerDependencies:
       - jiti
@@ -27704,7 +27694,7 @@ snapshots:
     optionalDependencies:
       '@types/debug': 4.1.12
       '@types/node': 22.13.5
-      '@vitest/browser': 3.0.9(@types/node@22.13.5)(bufferutil@4.0.9)(playwright@1.50.1)(typescript@5.7.3)(utf-8-validate@6.0.4)(vite@6.1.6(@types/node@22.13.5)(jiti@2.4.2)(lightningcss@1.29.1)(terser@5.42.0)(tsx@4.19.3)(yaml@2.8.0))(vitest@3.0.9)(webdriverio@9.0.9(bufferutil@4.0.9)(utf-8-validate@6.0.4))
+      '@vitest/browser': 3.0.9(@types/node@22.13.5)(bufferutil@4.0.9)(playwright@1.65.2)(typescript@5.7.3)(utf-8-validate@6.0.4)(vite@6.1.6(@types/node@22.13.5)(jiti@2.4.2)(lightningcss@1.29.1)(terser@5.42.0)(tsx@4.19.3)(yaml@2.8.0))(vitest@3.0.9)(webdriverio@9.0.9(bufferutil@4.0.9)(utf-8-validate@6.0.4))
       jsdom: 16.7.0(bufferutil@4.0.9)(utf-8-validate@6.0.4)
     transitivePeerDependencies:
       - jiti

@@ -78,7 +78,7 @@
     "@internal/fuel-core": "workspace:*",
     "@internal/tsup": "workspace:*",
     "@istanbuljs/nyc-config-typescript": "1.0.2",
-    "@playwright/test": "1.50.1",
+    "@playwright/test": "1.65.2",
     "@types/node": "22.13.5",
     "@types/node-fetch": "2.6.12",
     "@types/web": "0.0.206",
