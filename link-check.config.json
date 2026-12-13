@@ -16,6 +16,9 @@
     },
     {
       "pattern": "https://crates.io/crates/fuel-asm"
+    },
+    {
+      "pattern": "^https://forum.fuel.network"
     }
   ],
   "replacementPatterns": [
