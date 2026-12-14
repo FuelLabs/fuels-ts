@@ -154,7 +154,8 @@ jobs:
   coverage_baseline:
     name: Coverage baseline
     if: github.event_name == 'pull_request' && github.base_ref == 'master'
-    runs-on: ubuntu-latest
+    # This runs the base commit's tests, whose Playwright may not support a newer Ubuntu.
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
       contents: read
