@@ -54,7 +54,7 @@
     "@fuel-ts/errors": "workspace:*",
     "@fuel-ts/math": "workspace:*",
     "@fuel-ts/versions": "workspace:*",
-    "fflate": "0.8.2"
+    "fflate": "0.8.3"
   },
   "peerDependencies": {
     "vitest": "3.0.9"
