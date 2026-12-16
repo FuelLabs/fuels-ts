@@ -1,6 +1,6 @@
 import { versions } from '@fuel-ts/versions';
 import toml from '@iarna/toml';
-import { mkdirSync, readFileSync } from 'fs';
+import { existsSync, mkdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 
 import { runScaffoldCli, setupProgram } from '../src/cli';
@@ -51,6 +51,7 @@ describe('CLI', { timeout: 15_000 }, () => {
   });
 
   test('create-fuels extracts the template to the specified directory', async () => {
+    process.env.npm_config_user_agent = 'npm';
     const args = generateArgv({ projectName: paths.projectRoot, template: paths.templateName });
 
     vi.spyOn(doesTemplateExistMod, 'doesTemplateExist').mockReturnValueOnce(true);
@@ -68,6 +69,8 @@ describe('CLI', { timeout: 15_000 }, () => {
     );
 
     expect(originalTemplateFiles.sort()).toEqual(testProjectFiles.sort());
+
+    delete process.env.npm_config_user_agent;
   });
 
   test('create-fuels checks the versions on the fuel-toolchain file', async () => {
@@ -164,7 +167,15 @@ describe('CLI', { timeout: 15_000 }, () => {
     }
   });
 
+  const expectedOverrides = {
+    accounts: '0.18.4',
+    fuels: '$fuels',
+    'whatwg-url': '14.1.0',
+  };
+
   test('should have a package.json with overrides', async () => {
+    process.env.npm_config_user_agent = 'npm';
+
     const args = generateArgv({
       projectName: paths.projectRoot,
       template: paths.templateName,
@@ -180,11 +191,11 @@ describe('CLI', { timeout: 15_000 }, () => {
     const packageJson = readFileSync(paths.packageJsonPath, 'utf-8');
     const packageJsonObject = JSON.parse(packageJson);
 
-    expect(packageJsonObject).toEqual(
-      expect.objectContaining({
-        overrides: expect.any(Object),
-      })
-    );
+    expect(packageJsonObject.overrides).toEqual(expectedOverrides);
+    expect(packageJsonObject.pnpm).toBeUndefined();
+    expect(existsSync(join(paths.projectRoot, 'pnpm-workspace.yaml'))).toBe(false);
+
+    delete process.env.npm_config_user_agent;
   });
 
   test('should rewrite overrides for pnpm', async () => {
@@ -206,12 +217,19 @@ describe('CLI', { timeout: 15_000 }, () => {
     const packageJsonObject = JSON.parse(packageJson);
 
     expect(packageJsonObject.overrides).toBeUndefined();
-    expect(packageJsonObject).toEqual(
-      expect.objectContaining({
-        pnpm: {
-          overrides: expect.any(Object),
-        },
-      })
+    expect(packageJsonObject.pnpm).toEqual({ overrides: expectedOverrides });
+
+    const workspaceYaml = readFileSync(join(paths.projectRoot, 'pnpm-workspace.yaml'), 'utf-8');
+    expect(workspaceYaml).toEqual(
+      [
+        'packages:',
+        '  - "."',
+        'overrides:',
+        '  "accounts": "0.18.4"',
+        '  "fuels": "$fuels"',
+        '  "whatwg-url": "14.1.0"',
+        '',
+      ].join('\n')
     );
 
     delete process.env.npm_config_user_agent;
