@@ -1,5 +1,7 @@
 import { bn } from '@fuel-ts/math';
 import type { BN, BNInput } from '@fuel-ts/math';
+// eslint-disable-next-line tsdoc/syntax, @typescript-eslint/ban-ts-comment
+/** @ts-ignore vitest is an optional peer, so it may be missing in projects that use fuels */
 import type { ExpectStatic as GlobalExpectStatic } from 'vitest';
 
 interface Matchers<R = BN> {

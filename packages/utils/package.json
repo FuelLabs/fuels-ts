@@ -60,7 +60,7 @@
     "vitest": "3.0.9"
   },
   "peerDependencies": {
-    "vitest": "3.0.9"
+    "vitest": "*"
   },
   "peerDependenciesMeta": {
     "vitest": {
