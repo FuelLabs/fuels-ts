@@ -5,6 +5,9 @@
     "vitest.*"
   ],
   "ignore": [".github/**"],
+  "rules": {
+    "optionalPeerDependencies": "off"
+  },
   "ignoreBinaries": ["forc"],
   "ignoreDependencies": [
     "@wagmi/connectors",
