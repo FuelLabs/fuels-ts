@@ -228,6 +228,8 @@ export abstract class BaseTransactionRequest implements BaseTransactionRequestLi
           'The SDK sets the FeeAsset policy on Script requests only.'
         );
       }
+      // Check the index before encoding it, because `bn` turns -1 into 1 and 0.5 into 0.
+      req.getFeeAssetOutput();
       policyTypes += PolicyType.FeeAsset;
       policies.push({ data: bn(req.feeAssetOutputIndex), type: PolicyType.FeeAsset });
     }
@@ -410,8 +412,18 @@ export abstract class BaseTransactionRequest implements BaseTransactionRequestLi
    * when it is unset.
    */
   getFeeAssetId(baseAssetId: string): string {
+    const output = this.getFeeAssetOutput();
+    return output ? hexlify(output.assetId) : baseAssetId;
+  }
+
+  /**
+   * @hidden
+   *
+   * Returns the Change output selected by `feeAssetOutputIndex`, or `undefined` when it is unset.
+   */
+  getFeeAssetOutput(): ChangeTransactionRequestOutput | undefined {
     if (!isDefined(this.feeAssetOutputIndex)) {
-      return baseAssetId;
+      return undefined;
     }
 
     const output = this.outputs[this.feeAssetOutputIndex];
@@ -422,7 +434,7 @@ export abstract class BaseTransactionRequest implements BaseTransactionRequestLi
       );
     }
 
-    return hexlify(output.assetId);
+    return output;
   }
 
   /**

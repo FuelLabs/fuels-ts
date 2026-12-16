@@ -1187,7 +1187,9 @@ export default class Provider {
 
     await this.validateTransaction(transactionRequest);
 
-    const encodedTransaction = hexlify(transactionRequest.toTransactionBytes());
+    // The response reads the request later, so keep it as submitted even if the caller changes it.
+    const submittedRequest = clone(transactionRequest);
+    const encodedTransaction = hexlify(submittedRequest.toTransactionBytes());
 
     let abis: JsonAbisFromAllCalls | undefined;
 
@@ -1200,13 +1202,13 @@ export default class Provider {
     });
 
     this.#cacheInputs(
-      transactionRequest.inputs,
-      transactionRequest.getTransactionId(await this.getChainId())
+      submittedRequest.inputs,
+      submittedRequest.getTransactionId(await this.getChainId())
     );
 
     const chainId = await this.getChainId();
     return new TransactionResponse({
-      transactionRequestOrId: transactionRequest,
+      transactionRequestOrId: submittedRequest,
       provider: this,
       chainId,
       abis,
@@ -1283,7 +1285,7 @@ export default class Provider {
    * @param transactionRequest - The transaction request to estimate predicates and gas price for.
    * @param blockHorizon - The block horizon to use for gas price estimation.
    * @returns A promise that resolves to an object containing the updated transaction
-   * request and the estimated gas price.
+   * request and the estimated gas price, in the smallest units of the request's fee asset.
    */
   async estimatePredicatesAndGasPrice<T extends TransactionRequest>(
     transactionRequest: T,
@@ -1293,10 +1295,15 @@ export default class Provider {
       (input) => isPredicate(input) && bn(input.predicateGasUsed).isZero()
     );
 
-    if (!shouldEstimatePredicates) {
-      const gasPrice = await this.estimateGasPrice(blockHorizon);
+    const baseAssetId = await this.getBaseAssetId();
+    const paysInBaseAsset = transactionRequest.getFeeAssetId(baseAssetId) === baseAssetId;
 
-      return { transactionRequest, gasPrice };
+    // The combined query below only returns the base asset's gas price.
+    if (!shouldEstimatePredicates || !paysInBaseAsset) {
+      const estimatedRequest = await this.estimatePredicates(transactionRequest);
+      const gasPrice = await this.estimateFeeGasPrice(estimatedRequest, blockHorizon);
+
+      return { transactionRequest: estimatedRequest, gasPrice };
     }
 
     const {
@@ -1702,11 +1709,8 @@ export default class Provider {
     if (gasPriceParam) {
       gasPrice = gasPriceParam;
       await this.estimatePredicates(signedRequest);
-    } else if (feeAssetId === baseAssetId) {
-      ({ gasPrice } = await this.estimatePredicatesAndGasPrice(signedRequest, 10));
     } else {
-      await this.estimatePredicates(signedRequest);
-      gasPrice = await this.estimateFeeGasPrice(signedRequest, 10);
+      ({ gasPrice } = await this.estimatePredicatesAndGasPrice(signedRequest, 10));
     }
 
     txRequestClone.updatePredicateGasUsed(signedRequest.inputs);

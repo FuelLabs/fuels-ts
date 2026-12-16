@@ -4,7 +4,7 @@ Transaction policies are rules that can govern how a transaction is processed, i
 
 ### Tip
 
-Optional amount on the base asset to incentivise block producer to include transaction, ensuring faster processing for those willing to pay more. The value set here will be added to the transaction `maxFee`.
+Optional amount to incentivise block producer to include transaction, ensuring faster processing for those willing to pay more. The value set here will be added to the transaction `maxFee`. It is paid in the base asset, unless the transaction selects another [fee asset](#fee-asset).
 
 ### Witness Limit
 
@@ -16,7 +16,7 @@ The number of blocks that must pass before the transaction can be included in a 
 
 ### Max Fee
 
-The maximum amount you're willing to pay for the transaction using the base asset.
+The maximum amount you're willing to pay for the transaction, in the base asset unless it selects another [fee asset](#fee-asset).
 
 ### Expiration
 

@@ -44,7 +44,8 @@ export const addAmountToCoinQuantities = (params: IAddAmountToAssetParams): Coin
   const assetIdx = coinQuantities.findIndex((coinQuantity) => coinQuantity.assetId === assetId);
 
   if (assetIdx !== -1) {
-    coinQuantities[assetIdx].amount = coinQuantities[assetIdx].amount.add(amount);
+    const coinQuantity = coinQuantities[assetIdx];
+    coinQuantities[assetIdx] = { ...coinQuantity, amount: coinQuantity.amount.add(amount) };
   } else {
     coinQuantities.push({ assetId, amount });
   }

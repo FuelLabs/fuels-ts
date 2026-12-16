@@ -388,7 +388,7 @@ export class Account extends AbstractAccount implements WithAddress {
       // Update the new total as the fee will change after adding new resources
       const totalFeeAssetRequiredWithFee = requiredInFeeAsset.add(newFee);
 
-      if (totalFeeAssetOnInputs.gt(totalFeeAssetRequiredWithFee)) {
+      if (totalFeeAssetOnInputs.gte(totalFeeAssetRequiredWithFee)) {
         needsToBeFunded = false;
       } else {
         missingQuantities = [

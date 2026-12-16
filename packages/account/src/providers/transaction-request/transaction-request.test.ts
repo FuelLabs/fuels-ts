@@ -315,6 +315,9 @@ describe('TransactionRequest', () => {
         ownerInputIndex: 1,
         feeAssetOutputIndex: 2,
       });
+      txRequest.addCoinOutput(Address.fromRandom(), 1, ASSET_A);
+      txRequest.addCoinOutput(Address.fromRandom(), 1, ASSET_A);
+      txRequest.addChangeOutput(Address.fromRandom(), ASSET_A);
 
       const result = BaseTransactionRequest.getPolicyMeta(txRequest);
 
@@ -373,6 +376,22 @@ describe('TransactionRequest', () => {
         )
       );
     });
+
+    it.each([-1, 0.1, NaN, 2])(
+      'should not serialize or sign a request with feeAssetOutputIndex %s',
+      async (feeAssetOutputIndex) => {
+        const txRequest = new ScriptTransactionRequest({ maxFee: 1000, feeAssetOutputIndex });
+        txRequest.addChangeOutput(Address.fromRandom(), ASSET_A);
+        txRequest.addChangeOutput(Address.fromRandom(), ASSET_B);
+        const error = new FuelError(
+          ErrorCode.INVALID_POLICY_TYPE,
+          `The FeeAsset policy must select a Change output, but output ${feeAssetOutputIndex} is not one.`
+        );
+
+        await expectToThrowFuelError(() => txRequest.toTransactionBytes(), error);
+        await expectToThrowFuelError(() => txRequest.getTransactionId(0), error);
+      }
+    );
 
     it('should reject the FeeAsset policy on non-Script transactions', async () => {
       const txRequest = transactionRequestify({

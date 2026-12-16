@@ -85,10 +85,15 @@ export class ScriptTransactionRequest extends BaseTransactionRequest {
     {
       signatureCallback,
       quantities = [],
+      gasPrice,
       skipAutoConsolidation,
     }: TransactionCostParams & ShouldConsolidateCoinsParams = {}
   ): Promise<ScriptTransactionRequest> {
-    const txCost = await account.getTransactionCost(this, { signatureCallback, quantities });
+    const txCost = await account.getTransactionCost(this, {
+      signatureCallback,
+      quantities,
+      gasPrice,
+    });
 
     this.maxFee = txCost.maxFee;
     this.gasLimit = txCost.gasUsed;

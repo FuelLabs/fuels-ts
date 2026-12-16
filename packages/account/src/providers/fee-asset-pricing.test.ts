@@ -172,4 +172,85 @@ describe('Fee asset pricing', () => {
     expect(assetsOnInputs).toContain(FEE_ASSET);
     expect(assetsOnInputs).not.toContain(baseAssetId);
   });
+
+  it('funds a fee asset balance that exactly covers the transfer and the fee', async () => {
+    const amountPerCoin = 1_000;
+    using launched = await setupTestProviderAndWallets({
+      walletsConfig: { assets: [TestAssetId.A], coinsPerAsset: 1, amountPerCoin },
+    });
+    const {
+      provider,
+      wallets: [wallet],
+    } = launched;
+    mockQuotes(provider);
+    mockDryRun(provider);
+
+    const request = feeAssetRequest(wallet.address);
+    const { maxFee: fee } = await wallet.getTransactionCost(request);
+    const transfer = bn(amountPerCoin).sub(fee);
+    request.addCoinOutput(wallet.address, transfer, FEE_ASSET);
+
+    const cost = await wallet.getTransactionCost(request);
+    expect(cost.maxFee.eq(fee)).toBe(true);
+    request.maxFee = cost.maxFee;
+    request.gasLimit = cost.gasUsed;
+    await wallet.fund(request, cost);
+
+    expect(request.inputs).toHaveLength(1);
+    // Funding must not add the fee to the caller's quantities.
+    expect(cost.requiredQuantities[0].amount.eq(transfer)).toBe(true);
+  });
+
+  it('prices the combined predicate and gas price estimate in the fee asset', async () => {
+    using launched = await setupTestProviderAndWallets();
+    const {
+      provider,
+      wallets: [wallet],
+    } = launched;
+    mockQuotes(provider);
+
+    const { gasPrice } = await provider.estimatePredicatesAndGasPrice(
+      feeAssetRequest(wallet.address),
+      10
+    );
+
+    expect(gasPrice.toString()).toBe(FEE_ASSET_GAS_PRICE);
+  });
+
+  it('uses an explicit gas price in estimateAndFund', async () => {
+    using launched = await setupTestProviderAndWallets();
+    const {
+      provider,
+      wallets: [wallet],
+    } = launched;
+    const quotes = mockQuotes(provider);
+    mockDryRun(provider);
+    const gasPrice = bn(1_000_000);
+
+    const { maxFee } = await wallet.getTransactionCost(feeAssetRequest(wallet.address), {
+      gasPrice,
+    });
+    const request = await feeAssetRequest(wallet.address).estimateAndFund(wallet, { gasPrice });
+
+    expect(request.maxFee.gte(maxFee)).toBe(true);
+    expect(quotes).not.toHaveBeenCalled();
+  });
+
+  it('keeps the submitted request in the response when the caller changes the original', async () => {
+    using launched = await setupTestProviderAndWallets();
+    const {
+      provider,
+      wallets: [wallet],
+    } = launched;
+    vi.spyOn(provider.operations, 'submitAndAwaitStatus').mockResolvedValue({} as never);
+    const request = feeAssetRequest(wallet.address);
+    request.addResources((await wallet.getCoins(FEE_ASSET)).coins);
+    request.addChangeOutput(wallet.address, TestAssetId.B.value);
+
+    const response = await wallet.sendTransaction(request);
+    request.feeAssetOutputIndex = 1;
+
+    expect(response.request?.feeAssetOutputIndex).toBe(0);
+    expect(response.request?.getTransactionId(await provider.getChainId())).toBe(response.id);
+  });
 });
