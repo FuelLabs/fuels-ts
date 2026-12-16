@@ -137,11 +137,9 @@ export abstract class BaseTransactionRequest implements BaseTransactionRequestLi
    * Index of the Change output whose asset pays the fee (`FeeAsset` policy).
    * The SDK sets this policy on Script requests only. When unset, the fee is paid in the base asset.
    *
-   * On a node with fee assets enabled, `provider.assembleTx` funds the fee asset and prices
-   * `maxFee` in it. The SDK's other estimation helpers (`getTransactionCost`, `estimateAndFund`,
-   * `fund` with `updateMaxFee`, and `estimateTxDependencies` when it adds missing outputs) price
-   * `maxFee` in the base asset and overwrite it, so send such requests with
-   * `estimateTxDependencies: false`.
+   * The SDK's estimation and funding helpers read this index. When it selects another asset,
+   * they price `maxFee` with the node's quote for that asset and fund the fee in it. This needs a
+   * node with fee assets enabled.
    */
   feeAssetOutputIndex?: number;
   /** The maximum fee payable by this transaction, in the fee asset. */
@@ -402,6 +400,29 @@ export abstract class BaseTransactionRequest implements BaseTransactionRequestLi
     return this.outputs.filter(
       (output): output is ChangeTransactionRequestOutput => output.type === OutputType.Change
     );
+  }
+
+  /**
+   * Gets the asset that pays this transaction's fee.
+   *
+   * @param baseAssetId - The chain's base asset ID.
+   * @returns The asset of the Change output selected by `feeAssetOutputIndex`, or the base asset
+   * when it is unset.
+   */
+  getFeeAssetId(baseAssetId: string): string {
+    if (!isDefined(this.feeAssetOutputIndex)) {
+      return baseAssetId;
+    }
+
+    const output = this.outputs[this.feeAssetOutputIndex];
+    if (output?.type !== OutputType.Change) {
+      throw new FuelError(
+        ErrorCode.INVALID_POLICY_TYPE,
+        `The FeeAsset policy must select a Change output, but output ${this.feeAssetOutputIndex} is not one.`
+      );
+    }
+
+    return hexlify(output.assetId);
   }
 
   /**

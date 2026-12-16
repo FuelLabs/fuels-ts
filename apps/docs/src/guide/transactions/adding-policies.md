@@ -26,7 +26,7 @@ Block number after which the transaction can no longer be included in the blockc
 
 The index of the Change output whose asset pays the fee, set with `feeAssetOutputIndex` on a script request. When set, `tip` and `maxFee` are amounts of that asset. The SDK sets this policy on script requests only, and the node must have fee assets enabled. Without the policy, the fee is paid in the base asset.
 
-On such a node, `provider.assembleTx` funds the fee asset and prices `maxFee` in it. The other estimation helpers (`getTransactionCost`, `estimateAndFund`, `fund` with `updateMaxFee`, and `estimateTxDependencies` when it adds missing outputs) price `maxFee` in the base asset and overwrite it. Send these requests with `estimateTxDependencies: false`. Transaction summaries report the asset in `feeAssetId`.
+The SDK's estimation and funding helpers, such as `provider.assembleTx`, `getTransactionCost` and `fund`, read the policy. When it selects another asset, they price `maxFee` with the node's quote for that asset (`provider.getFeeAssetQuotes`) and fund the fee in it. Gas prices they return or accept are in that asset's units, and `getTransactionCost` reports the asset in `feeAssetId`. Requests without the policy are priced and funded in the base asset as before. Transaction summaries report the fee asset in `feeAssetId`.
 
 ## Setting Transaction Policies
 

@@ -272,6 +272,15 @@ export type NodeInfo = {
   };
 };
 
+export type FeeAssetQuote = {
+  assetId: string;
+  /** Gas price in the smallest units of `assetId`. */
+  gasPrice: BN;
+  rateNumerator: BN;
+  rateDenominator: BN;
+  announcementHeight: number;
+};
+
 /** @deprecated This type is no longer used. */
 export type NodeInfoAndConsensusParameters = {
   nodeVersion: string;
@@ -281,7 +290,10 @@ export type NodeInfoAndConsensusParameters = {
 };
 
 export type TransactionCost = {
+  /** Gas price used for the fee, in the smallest units of `feeAssetId`. */
   gasPrice: BN;
+  /** Asset that pays the fee. */
+  feeAssetId: string;
   gasUsed: BN;
   minGas: BN;
   minFee: BN;
@@ -388,14 +400,14 @@ export type TransactionCostParams = EstimateTransactionParams & {
   signatureCallback?: (request: ScriptTransactionRequest) => Promise<ScriptTransactionRequest>;
 
   /**
-   * The gas price to use for the transaction.
+   * The gas price to use for the transaction, in the smallest units of its fee asset.
    */
   gasPrice?: BN;
 };
 
 export type EstimateTxDependenciesParams = {
   /**
-   * The gas price to use for the transaction.
+   * The gas price to use for the transaction, in the smallest units of its fee asset.
    */
   gasPrice?: BN;
 };
@@ -407,7 +419,7 @@ export type EstimateTxGasAndFeeParams = {
   transactionRequest: TransactionRequest;
 
   /**
-   * The gas price to use for the transaction.
+   * The gas price to use for the transaction, in the smallest units of its fee asset.
    */
   gasPrice?: BN;
 };
@@ -450,6 +462,15 @@ type SdkOperations = Omit<Operations, 'statusChange' | 'submitAndAwaitStatus'> &
     ...args: Parameters<Operations['submitAndAwaitStatus']>
   ) => Promise<ReturnType<Operations['submitAndAwaitStatus']>>;
   getBlobs: (variables: { blobIds: string[] }) => Promise<{ blob: { id: string } | null }[]>;
+  feeAssetQuotes: (variables: { blockHorizon?: string }) => Promise<{
+    feeAssetQuotes: {
+      assetId: string;
+      gasPrice: string;
+      rateNumerator: string;
+      rateDenominator: string;
+      announcementHeight: string;
+    }[];
+  }>;
 };
 
 const WRITE_OPERATIONS: Array<keyof SdkOperations> = [
@@ -965,6 +986,23 @@ export default class Provider {
 
         return requester(document, updatedVariables);
       },
+
+      // Not in the generated schema, because only nodes with fee assets enabled support it.
+      feeAssetQuotes(variables: { blockHorizon?: string }) {
+        const document = gql`
+          query feeAssetQuotes($blockHorizon: U32) {
+            feeAssetQuotes(blockHorizon: $blockHorizon) {
+              assetId
+              gasPrice
+              rateNumerator
+              rateDenominator
+              announcementHeight
+            }
+          }
+        `;
+
+        return requester(document, variables);
+      },
     });
 
     // @ts-expect-error This is due to this function being generic. Its type is specified when calling a specific operation via provider.operations.xyz.
@@ -1309,7 +1347,9 @@ export default class Provider {
 
     await this.validateTransaction(transactionRequest);
 
-    const gasPrice = gasPriceParam ?? (await this.estimateGasPrice(10));
+    const baseAssetId = await this.getBaseAssetId();
+    const paysInBaseAsset = transactionRequest.getFeeAssetId(baseAssetId) === baseAssetId;
+    const gasPrice = gasPriceParam ?? (await this.estimateFeeGasPrice(transactionRequest, 10));
 
     for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
       const {
@@ -1317,7 +1357,8 @@ export default class Provider {
       } = await this.operations.dryRun({
         encodedTransactions: [hexlify(transactionRequest.toTransactionBytes())],
         utxoValidation: false,
-        gasPrice: gasPrice.toString(),
+        // The dry run takes the base asset's gas price and derives fee asset prices from it.
+        gasPrice: paysInBaseAsset ? gasPrice.toString() : undefined,
       });
 
       rawReceipts = serializedReceipts;
@@ -1525,7 +1566,7 @@ export default class Provider {
 
     const minGas = transactionRequest.calculateMinGas(chainInfo);
     if (!isDefined(gasPrice)) {
-      gasPrice = await this.estimateGasPrice(10);
+      gasPrice = await this.estimateFeeGasPrice(transactionRequest, 10);
     }
 
     const minFee = calculateGasFee({
@@ -1654,13 +1695,18 @@ export default class Provider {
       addedSignatures = signedRequest.witnesses.length - lengthBefore;
     }
 
+    const baseAssetId = await this.getBaseAssetId();
+    const feeAssetId = txRequestClone.getFeeAssetId(baseAssetId);
     let gasPrice: BN;
 
     if (gasPriceParam) {
       gasPrice = gasPriceParam;
       await this.estimatePredicates(signedRequest);
-    } else {
+    } else if (feeAssetId === baseAssetId) {
       ({ gasPrice } = await this.estimatePredicatesAndGasPrice(signedRequest, 10));
+    } else {
+      await this.estimatePredicates(signedRequest);
+      gasPrice = await this.estimateFeeGasPrice(signedRequest, 10);
     }
 
     txRequestClone.updatePredicateGasUsed(signedRequest.inputs);
@@ -1718,6 +1764,7 @@ export default class Provider {
       receipts,
       gasUsed,
       gasPrice,
+      feeAssetId,
       minGas,
       maxGas,
       minFee,
@@ -2486,6 +2533,56 @@ export default class Provider {
       blockHorizon: String(blockHorizon),
     });
     return bn(estimateGasPrice.gasPrice);
+  }
+
+  /**
+   * Returns the gas prices this node quotes for fee assets other than the base asset.
+   * Needs a node with fee assets enabled.
+   *
+   * @param blockHorizon - The block horizon to quote for.
+   * @returns A promise that resolves to the quotes.
+   */
+  async getFeeAssetQuotes(blockHorizon: number = 1): Promise<FeeAssetQuote[]> {
+    const { feeAssetQuotes } = await this.operations.feeAssetQuotes({
+      blockHorizon: String(blockHorizon),
+    });
+    return feeAssetQuotes.map((quote) => ({
+      assetId: quote.assetId,
+      gasPrice: bn(quote.gasPrice),
+      rateNumerator: bn(quote.rateNumerator),
+      rateDenominator: bn(quote.rateDenominator),
+      announcementHeight: Number(quote.announcementHeight),
+    }));
+  }
+
+  /**
+   * Estimates the gas price for a transaction in the asset that pays its fee.
+   * Requests without a `FeeAsset` policy use `estimateGasPrice`.
+   *
+   * @param transactionRequest - The transaction request.
+   * @param blockHorizon - The block horizon to estimate for.
+   * @returns A promise that resolves to the gas price, in the smallest units of the fee asset.
+   */
+  async estimateFeeGasPrice(
+    transactionRequest: TransactionRequest,
+    blockHorizon: number
+  ): Promise<BN> {
+    const baseAssetId = await this.getBaseAssetId();
+    const feeAssetId = transactionRequest.getFeeAssetId(baseAssetId);
+
+    if (feeAssetId === baseAssetId) {
+      return this.estimateGasPrice(blockHorizon);
+    }
+
+    const quotes = await this.getFeeAssetQuotes(blockHorizon);
+    const quote = quotes.find(({ assetId }) => assetId === feeAssetId);
+    if (!quote) {
+      throw new FuelError(
+        ErrorCode.INVALID_REQUEST,
+        `The node does not quote a gas price for the fee asset ${feeAssetId}.`
+      );
+    }
+    return quote.gasPrice;
   }
 
   /**

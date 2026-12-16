@@ -312,12 +312,13 @@ export class Account extends AbstractAccount implements WithAddress {
 
     const fee = request.maxFee;
     const baseAssetId = await this.provider.getBaseAssetId();
-    const requiredInBaseAsset =
-      requiredQuantities.find((quantity) => quantity.assetId === baseAssetId)?.amount || bn(0);
+    const feeAssetId = request.getFeeAssetId(baseAssetId);
+    const requiredInFeeAsset =
+      requiredQuantities.find((quantity) => quantity.assetId === feeAssetId)?.amount || bn(0);
 
     const requiredQuantitiesWithFee = addAmountToCoinQuantities({
       amount: bn(fee),
-      assetId: baseAssetId,
+      assetId: feeAssetId,
       coinQuantities: requiredQuantities,
     });
 
@@ -378,22 +379,22 @@ export class Account extends AbstractAccount implements WithAddress {
         gasPrice,
       });
 
-      const totalBaseAssetOnInputs = getAssetAmountInRequestInputs(
+      const totalFeeAssetOnInputs = getAssetAmountInRequestInputs(
         request.inputs.filter(isRequestInputResource),
-        baseAssetId,
+        feeAssetId,
         baseAssetId
       );
 
       // Update the new total as the fee will change after adding new resources
-      const totalBaseAssetRequiredWithFee = requiredInBaseAsset.add(newFee);
+      const totalFeeAssetRequiredWithFee = requiredInFeeAsset.add(newFee);
 
-      if (totalBaseAssetOnInputs.gt(totalBaseAssetRequiredWithFee)) {
+      if (totalFeeAssetOnInputs.gt(totalFeeAssetRequiredWithFee)) {
         needsToBeFunded = false;
       } else {
         missingQuantities = [
           {
-            amount: totalBaseAssetRequiredWithFee.sub(totalBaseAssetOnInputs),
-            assetId: baseAssetId,
+            amount: totalFeeAssetRequiredWithFee.sub(totalFeeAssetOnInputs),
+            assetId: feeAssetId,
           },
         ];
       }
@@ -405,7 +406,9 @@ export class Account extends AbstractAccount implements WithAddress {
     if (needsToBeFunded) {
       throw new FuelError(
         ErrorCode.INSUFFICIENT_FUNDS,
-        `The account ${this.address} does not have enough base asset funds to cover the transaction execution.`
+        `The account ${this.address} does not have enough ${
+          feeAssetId === baseAssetId ? 'base asset' : `fee asset (${feeAssetId})`
+        } funds to cover the transaction execution.`
       );
     }
 
@@ -1010,8 +1013,9 @@ export class Account extends AbstractAccount implements WithAddress {
     const coinOutputsQuantities = txRequestClone.getCoinOutputsQuantities();
     // Combining coin quantities from amounts being transferred and forwarding to contracts
     const requiredQuantities = mergeQuantities(coinOutputsQuantities, quantities);
-    // An arbitrary amount of the base asset is added to cover the transaction fee during dry runs
-    const transactionFeeForDryRun = [{ assetId: baseAssetId, amount: bn('100000000000000000') }];
+    // An arbitrary amount of the fee asset is added to cover the transaction fee during dry runs
+    const feeAssetId = txRequestClone.getFeeAssetId(baseAssetId);
+    const transactionFeeForDryRun = [{ assetId: feeAssetId, amount: bn('100000000000000000') }];
 
     const findAssetInput = (assetId: string) =>
       txRequestClone.inputs.find((input) => {
