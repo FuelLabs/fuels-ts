@@ -44,6 +44,19 @@ describe('Math - BN', () => {
     expect(test.toString(16).substring(2, 0)).toEqual('0x');
   });
 
+  it('keeps the magnitude of divRound with mixed signs', () => {
+    // BN drops the sign of negative results. bn.js 5.2.5 also changes their
+    // magnitude, for example returning 0 for -5 / 3.
+    expect(bn(-5).divRound(3).abs().toNumber()).toEqual(2);
+    expect(bn(5).divRound(-3).abs().toNumber()).toEqual(2);
+    expect(bn(-14).divRound(3).abs().toNumber()).toEqual(5);
+    expect(bn(5).divRound(3).toNumber()).toEqual(2);
+    // Exact halves round away from zero.
+    expect(bn(-5).divRound(2).abs().toNumber()).toEqual(3);
+    expect(bn(-3).divRound(2).abs().toNumber()).toEqual(2);
+    expect(bn(7).divRound(-2).abs().toNumber()).toEqual(4);
+  });
+
   it('can convert between hex and Uint8Array', () => {
     let bytesToConvert: Uint8Array;
     let hexToConvert: string;

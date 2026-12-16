@@ -13,7 +13,7 @@
     "@fuels/react": "0.45.0",
     "@tanstack/react-query": "5.66.9",
     "fuels": "workspace:*",
-    "next": "15.2.4",
+    "next": "15.5.29",
     "react": "19.0.0",
     "react-dom": "19.0.0"
   },
@@ -23,7 +23,7 @@
     "@types/react-dom": "19.0.4",
     "@tailwindcss/postcss": "4.0.8",
     "eslint": "8.57.0",
-    "eslint-config-next": "15.1.7",
+    "eslint-config-next": "15.5.29",
     "postcss": "8.5.3",
     "postcss-load-config": "6.0.1",
     "tailwindcss": "4.0.8",

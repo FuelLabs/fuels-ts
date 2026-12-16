@@ -36,9 +36,9 @@ pnpm create $PUBLISHED_FUEL_PACKAGE_NAME@$PUBLISHED_NPM_TAG $PROJECT_DIR --no-in
 
 echo "3. Intialise the project"
 cd $PROJECT_DIR
-pnpm remove fuels
-pnpm add $PUBLISHED_FUEL_PACKAGE_NAME@$PUBLISHED_NPM_TAG
-pnpm  --ignore-workspace install
+# Update fuels in place. The template's `$fuels` override needs the direct dependency.
+pnpm --ignore-workspace add --save-exact "$PUBLISHED_FUEL_PACKAGE_NAME@$PUBLISHED_NPM_TAG" || exit 1
+pnpm --ignore-workspace install || exit 1
 cp .env.example .env.local
 
 echo "4. Running UI tests"

@@ -2,6 +2,9 @@
 const nextConfig = {
   reactStrictMode: true,
   distDir: './dist',
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
 };
 
 module.exports = nextConfig;

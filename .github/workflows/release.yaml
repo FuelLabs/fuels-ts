@@ -9,10 +9,6 @@ on:
 concurrency: ${{ github.workflow }}-${{ github.ref }}
 
 env:
-  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-  VERCEL_TS_DOCS_PROJECT_ID: "prj_iBhTlkv2hj2E6BiA3GeacxgNHIEL"
-  VERCEL_TS_DOCS_API_PROJECT_ID: "prj_hBydWalwFfqTPkpKTIy82abixInS"
-  VERCEL_TS_TEMPLATE_PROJECT_ID: "prj_syuKtl2KTIU4OvO2mRccdbIt55BN"
   NPM_CONFIG_PROVENANCE: "true"
 
 permissions:
@@ -99,36 +95,6 @@ jobs:
           REF_NAME: ${{ github.ref_name }}
           LATEST_RELEASE: ${{ env.LATEST_RELEASE }}
           RELEASE_VERSION_HIGHER_THAN_LATEST: ${{ env.RELEASE_VERSION_HIGHER_THAN_LATEST }}
-
-      - name: Install Vercel
-        run: pnpm install --global vercel@latest
-
-      - name: Deploy `docs` to Vercel
-        id: deploy-docs
-        if: github.ref_name == 'master'
-        uses: ./.github/actions/vercel-deploy
-        with:
-          environment: ${{ env.RELEASE_VERSION_HIGHER_THAN_LATEST && 'production' || 'nightly' }}
-          token: ${{ secrets.VERCEL_TOKEN }}
-          project-id: ${{ env.VERCEL_TS_DOCS_PROJECT_ID }}
-
-      - name: Deploy `docs-api` to Vercel
-        id: deploy-docs-api
-        if: github.ref_name == 'master'
-        uses: ./.github/actions/vercel-deploy
-        with:
-          environment: ${{ env.RELEASE_VERSION_HIGHER_THAN_LATEST && 'production' || 'nightly' }}
-          token: ${{ secrets.VERCEL_TOKEN }}
-          project-id: ${{ env.VERCEL_TS_DOCS_API_PROJECT_ID }}
-
-      - name: Deploy `template` to Vercel
-        id: deploy-template
-        if: github.ref_name == 'master'
-        uses: ./.github/actions/vercel-deploy
-        with:
-          environment: ${{ env.RELEASE_VERSION_HIGHER_THAN_LATEST && 'production' || 'nightly' }}
-          token: ${{ secrets.VERCEL_TOKEN }}
-          project-id: ${{ env.VERCEL_TS_TEMPLATE_PROJECT_ID }}
 
       - name: Update docs
         if: github.ref_name == 'master'
