@@ -56,6 +56,10 @@ describe('`create fuels` package integrity', () => {
       const expectedTemplateFiles = await getAllFiles(paths.templateSource).then((files) =>
         filterOriginalTemplateFiles(files).filter(filterForcBuildFiles)
       );
+      // The CLI writes the overrides to pnpm-workspace.yaml for pnpm 10 and later.
+      if (packageManager === 'pnpm') {
+        expectedTemplateFiles.push('/pnpm-workspace.yaml');
+      }
 
       const cmd = `${createCommand} ${args}`;
       log('cmd', cmd);

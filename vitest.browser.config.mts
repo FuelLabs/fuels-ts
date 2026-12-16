@@ -35,6 +35,11 @@ const config: ViteUserConfig = {
       "path-scurry",
       "@vitest/coverage-istanbul",
       "chromium-bidi",
+      // Only the UI tests import Playwright. Pre-bundling it for the browser
+      // fails, because it imports Node-only modules.
+      "@playwright/test",
+      "playwright",
+      "playwright-core",
     ],
     include: [
       "events",

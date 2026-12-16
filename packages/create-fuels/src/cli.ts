@@ -127,18 +127,25 @@ export const runScaffoldCli = async ({
     .replace(`pnpm run prebuild`, packageManager.run('prebuild'))
     .replace(`"fuels": "${versions.FUELS}"`, `"fuels": "${fuelsVersion}"`);
 
-  // TODO: remove once upgraded to `graphql-request@v7`
-  // https://github.com/FuelLabs/fuels-ts/issues/3546
+  // pnpm ignores the npm `overrides` field. pnpm 9 reads `pnpm.overrides` in package.json,
+  // while pnpm 10 and later read `overrides` in pnpm-workspace.yaml, so write both.
+  // The overrides pin `fuels`, `accounts` and `whatwg-url`
+  // (https://github.com/FuelLabs/fuels-ts/issues/3546).
   if (packageManager.name === 'pnpm') {
     let newPackageJsonObject = JSON.parse(newPackageJsonContents);
+    const overrides: Record<string, string> = newPackageJsonObject.overrides;
     newPackageJsonObject = {
       ...newPackageJsonObject,
       overrides: undefined,
-      pnpm: {
-        overrides: newPackageJsonObject.overrides,
-      },
+      pnpm: { overrides },
     };
     newPackageJsonContents = JSON.stringify(newPackageJsonObject, null, 2);
+
+    const overrideLines = Object.entries(overrides).map(
+      ([name, version]) => `  ${JSON.stringify(name)}: ${JSON.stringify(version)}`
+    );
+    const workspaceYaml = ['packages:', '  - "."', 'overrides:', ...overrideLines, ''].join('\n');
+    writeFileSync(join(projectPath, 'pnpm-workspace.yaml'), workspaceYaml);
   }
 
   writeFileSync(packageJsonPath, newPackageJsonContents);

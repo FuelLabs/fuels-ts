@@ -27,7 +27,7 @@
   },
   "devDependencies": {
     "@eslint/js": "9.24.0",
-    "@playwright/test": "1.50.1",
+    "@playwright/test": "1.65.2",
     "@tailwindcss/postcss": "4.0.8",
     "@types/node": "22.13.5",
     "@types/react": "19.0.10",
