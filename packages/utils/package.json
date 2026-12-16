@@ -56,7 +56,15 @@
     "@fuel-ts/versions": "workspace:*",
     "fflate": "0.8.3"
   },
+  "devDependencies": {
+    "vitest": "3.0.9"
+  },
   "peerDependencies": {
     "vitest": "3.0.9"
+  },
+  "peerDependenciesMeta": {
+    "vitest": {
+      "optional": true
+    }
   }
 }
