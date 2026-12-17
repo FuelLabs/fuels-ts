@@ -293,6 +293,11 @@ export class BaseInvocationScope<TReturn = any> {
       }
     }
 
+    // The node only funds a higher fee cap in another asset when it receives the cap.
+    if (request.getFeeAssetId(baseAssetId) !== baseAssetId) {
+      request.maxFee = bn(this.txParameters?.maxFee);
+    }
+
     const assembleTx = async () => {
       const { assembledRequest, gasPrice } = await provider.assembleTx({
         request,
@@ -606,7 +611,7 @@ export class BaseInvocationScope<TReturn = any> {
 
     const provider = this.getProvider();
     const account = (this.program.account ?? Wallet.generate({ provider })) as Account;
-    const baseAssetId = await provider.getBaseAssetId();
+    const feeAssetId = request.getFeeAssetId(await provider.getBaseAssetId());
 
     const allQuantities = request.outputs
       .filter((o) => o.type === OutputType.Coin)
@@ -614,16 +619,16 @@ export class BaseInvocationScope<TReturn = any> {
       .concat(this.requiredCoins);
 
     const resources = account.generateFakeResources(allQuantities);
-    const utxoForBaseAssetId = resources.find((utxo) => utxo.assetId === baseAssetId);
+    const utxoForFeeAssetId = resources.find((utxo) => utxo.assetId === feeAssetId);
     const amountForFee = bn('1000000000000000');
 
-    if (!utxoForBaseAssetId) {
-      const [baseAssetResource] = account.generateFakeResources([
-        { assetId: baseAssetId, amount: amountForFee },
+    if (!utxoForFeeAssetId) {
+      const [feeAssetResource] = account.generateFakeResources([
+        { assetId: feeAssetId, amount: amountForFee },
       ]);
-      resources.push(baseAssetResource);
+      resources.push(feeAssetResource);
     } else {
-      utxoForBaseAssetId.amount = utxoForBaseAssetId.amount.add(amountForFee);
+      utxoForFeeAssetId.amount = utxoForFeeAssetId.amount.add(amountForFee);
     }
 
     request.addResources(resources);

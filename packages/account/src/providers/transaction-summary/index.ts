@@ -8,3 +8,4 @@ export * from './assemble-transaction-summary';
 export * from './assemble-transaction-summary-from-serialized';
 export * from './receipt';
 export * from './calculate-tx-fee-for-summary';
+export * from './fee-asset';

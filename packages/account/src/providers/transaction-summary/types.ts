@@ -257,7 +257,13 @@ export interface PreConfirmationTransactionSummary {
   mintedAssets?: MintedAsset[];
   burnedAssets?: BurnedAsset[];
   tip?: BN;
+  /** Fee including the tip, in the smallest units of `feeAssetId`. */
   fee?: BN;
+  /**
+   * Asset that pays the fee, read from the signed `FeeAsset` policy of the transaction request.
+   * `undefined` when the request is unavailable: wait for the finalized summary before displaying the fee.
+   */
+  feeAssetId?: string;
   type?: TransactionTypeName;
   transaction?: Transaction;
   resolvedOutputs?: ResolvedOutput[];
@@ -269,7 +275,19 @@ export type TransactionSummary<TTransactionType = void> = {
   operations: Operation[];
   gasUsed: BN;
   tip: BN;
+  /**
+   * Fee including the tip, in the smallest units of `feeAssetId`.
+   *
+   * Uses the node's exact `totalFee` when the status reports it. Otherwise base-asset fees are
+   * estimated from the latest gas price, and fees in another asset use the signed `MaxFee`
+   * as an upper bound.
+   */
   fee: BN;
+  /**
+   * Asset that pays the fee: the asset of the Change output selected by the signed `FeeAsset`
+   * policy, or the base asset when the transaction does not carry the policy.
+   */
+  feeAssetId: string;
   type: TransactionTypeName;
   blockId?: BlockId;
   status?: TransactionStatus;

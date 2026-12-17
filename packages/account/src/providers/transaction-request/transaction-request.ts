@@ -3,7 +3,7 @@ import { Address, addressify } from '@fuel-ts/address';
 import type { AddressInput, AddressLike } from '@fuel-ts/address';
 import { ZeroBytes32 } from '@fuel-ts/address/configs';
 import { randomBytes } from '@fuel-ts/crypto';
-import { FuelError } from '@fuel-ts/errors';
+import { ErrorCode, FuelError } from '@fuel-ts/errors';
 import type { BN, BigNumberish } from '@fuel-ts/math';
 import { bn } from '@fuel-ts/math';
 import type {
@@ -80,7 +80,12 @@ export interface BaseTransactionRequestLike {
   expiration?: number;
   /** The index of the owner input */
   ownerInputIndex?: number;
-  /** The maximum fee payable by this transaction using BASE_ASSET. */
+  /**
+   * Index of the Change output whose asset pays the fee (`FeeAsset` policy).
+   * The SDK sets this policy on Script requests only. When unset, the fee is paid in the base asset.
+   */
+  feeAssetOutputIndex?: number;
+  /** The maximum fee payable by this transaction, in the fee asset. */
   maxFee?: BigNumberish;
   /** The maximum amount of witness data allowed for the transaction */
   witnessLimit?: BigNumberish;
@@ -128,7 +133,16 @@ export abstract class BaseTransactionRequest implements BaseTransactionRequestLi
   expiration?: number;
   /** The index of the owner input */
   ownerInputIndex?: number;
-  /** The maximum fee payable by this transaction using BASE_ASSET. */
+  /**
+   * Index of the Change output whose asset pays the fee (`FeeAsset` policy).
+   * The SDK sets this policy on Script requests only. When unset, the fee is paid in the base asset.
+   *
+   * The SDK's estimation and funding helpers read this index. When it selects another asset,
+   * they price `maxFee` with the node's quote for that asset and fund the fee in it. This needs a
+   * node with fee assets enabled.
+   */
+  feeAssetOutputIndex?: number;
+  /** The maximum fee payable by this transaction, in the fee asset. */
   maxFee: BN;
   /** The maximum amount of witness data allowed for the transaction */
   witnessLimit?: BN | undefined;
@@ -154,6 +168,7 @@ export abstract class BaseTransactionRequest implements BaseTransactionRequestLi
     maturity,
     expiration,
     ownerInputIndex,
+    feeAssetOutputIndex,
     maxFee,
     witnessLimit,
     inputs,
@@ -166,6 +181,7 @@ export abstract class BaseTransactionRequest implements BaseTransactionRequestLi
     this.expiration = expiration && expiration > 0 ? expiration : undefined;
     this.witnessLimit = isDefined(witnessLimit) ? bn(witnessLimit) : undefined;
     this.ownerInputIndex = ownerInputIndex ?? undefined;
+    this.feeAssetOutputIndex = feeAssetOutputIndex ?? undefined;
     this.maxFee = bn(maxFee);
     this.inputs = inputs ?? [];
     this.outputs = outputs ?? [];
@@ -203,6 +219,19 @@ export abstract class BaseTransactionRequest implements BaseTransactionRequestLi
     if (isDefined(req.ownerInputIndex)) {
       policyTypes += PolicyType.Owner;
       policies.push({ data: bn(req.ownerInputIndex), type: PolicyType.Owner });
+    }
+
+    if (isDefined(req.feeAssetOutputIndex)) {
+      if (req.type !== TransactionType.Script) {
+        throw new FuelError(
+          ErrorCode.INVALID_POLICY_TYPE,
+          'The SDK sets the FeeAsset policy on Script requests only.'
+        );
+      }
+      // Check the index before encoding it, because `bn` turns -1 into 1 and 0.5 into 0.
+      req.getFeeAssetOutput();
+      policyTypes += PolicyType.FeeAsset;
+      policies.push({ data: bn(req.feeAssetOutputIndex), type: PolicyType.FeeAsset });
     }
 
     return {
@@ -373,6 +402,39 @@ export abstract class BaseTransactionRequest implements BaseTransactionRequestLi
     return this.outputs.filter(
       (output): output is ChangeTransactionRequestOutput => output.type === OutputType.Change
     );
+  }
+
+  /**
+   * Gets the asset that pays this transaction's fee.
+   *
+   * @param baseAssetId - The chain's base asset ID.
+   * @returns The asset of the Change output selected by `feeAssetOutputIndex`, or the base asset
+   * when it is unset.
+   */
+  getFeeAssetId(baseAssetId: string): string {
+    const output = this.getFeeAssetOutput();
+    return output ? hexlify(output.assetId) : baseAssetId;
+  }
+
+  /**
+   * @hidden
+   *
+   * Returns the Change output selected by `feeAssetOutputIndex`, or `undefined` when it is unset.
+   */
+  getFeeAssetOutput(): ChangeTransactionRequestOutput | undefined {
+    if (!isDefined(this.feeAssetOutputIndex)) {
+      return undefined;
+    }
+
+    const output = this.outputs[this.feeAssetOutputIndex];
+    if (output?.type !== OutputType.Change) {
+      throw new FuelError(
+        ErrorCode.INVALID_POLICY_TYPE,
+        `The FeeAsset policy must select a Change output, but output ${this.feeAssetOutputIndex} is not one.`
+      );
+    }
+
+    return output;
   }
 
   /**

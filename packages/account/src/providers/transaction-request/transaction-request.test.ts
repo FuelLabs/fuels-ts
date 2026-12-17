@@ -1,6 +1,8 @@
 import { Address } from '@fuel-ts/address';
 import { ZeroBytes32 } from '@fuel-ts/address/configs';
 import { randomBytes } from '@fuel-ts/crypto';
+import { ErrorCode, FuelError } from '@fuel-ts/errors';
+import { expectToThrowFuelError } from '@fuel-ts/errors/test-utils';
 import { bn, toNumber } from '@fuel-ts/math';
 import { PolicyType, TransactionType, UpgradePurposeTypeEnum } from '@fuel-ts/transactions';
 import { concat, hexlify } from '@fuel-ts/utils';
@@ -305,6 +307,108 @@ describe('TransactionRequest', () => {
       expect(ownerPolicy?.type).toBe(PolicyType.Owner);
       expect(ownerPolicy?.data.toNumber()).toBe(999);
       expect(ownerPolicy?.data.constructor.name).toBe('BN');
+    });
+
+    it('should include FeeAsset policy on a Script when feeAssetOutputIndex is provided', () => {
+      const txRequest = new ScriptTransactionRequest({
+        maxFee: 1000,
+        ownerInputIndex: 1,
+        feeAssetOutputIndex: 2,
+      });
+      txRequest.addCoinOutput(Address.fromRandom(), 1, ASSET_A);
+      txRequest.addCoinOutput(Address.fromRandom(), 1, ASSET_A);
+      txRequest.addChangeOutput(Address.fromRandom(), ASSET_A);
+
+      const result = BaseTransactionRequest.getPolicyMeta(txRequest);
+
+      expect(result.policyTypes).toBe(PolicyType.MaxFee + PolicyType.Owner + PolicyType.FeeAsset);
+      const feeAssetPolicy = result.policies.find((p) => p.type === PolicyType.FeeAsset);
+      expect(feeAssetPolicy?.data.toNumber()).toBe(2);
+    });
+
+    it('should keep feeAssetOutputIndex through transactionRequestify and the transaction ID', () => {
+      const txRequest = new ScriptTransactionRequest({ maxFee: 1000, feeAssetOutputIndex: 0 });
+      txRequest.addChangeOutput(Address.fromRandom(), ASSET_A);
+
+      const json = JSON.parse(JSON.stringify(txRequest.toJSON()));
+      const copy = transactionRequestify(json);
+
+      expect(copy.feeAssetOutputIndex).toBe(0);
+      expect(copy.getTransactionId(0)).toBe(txRequest.getTransactionId(0));
+
+      const withoutPolicy = transactionRequestify({ ...json, feeAssetOutputIndex: undefined });
+      expect(withoutPolicy.getTransactionId(0)).not.toBe(txRequest.getTransactionId(0));
+    });
+
+    it('should return the base asset as the fee asset when feeAssetOutputIndex is unset', () => {
+      const txRequest = new ScriptTransactionRequest();
+      txRequest.addChangeOutput(Address.fromRandom(), ASSET_A);
+
+      expect(txRequest.getFeeAssetId(ZeroBytes32)).toBe(ZeroBytes32);
+    });
+
+    it('should return the selected Change output asset as the fee asset', () => {
+      const txRequest = new ScriptTransactionRequest({ feeAssetOutputIndex: 1 });
+      txRequest.addCoinOutput(Address.fromRandom(), 100, ZeroBytes32);
+      txRequest.addChangeOutput(Address.fromRandom(), ASSET_A);
+
+      expect(txRequest.getFeeAssetId(ZeroBytes32)).toBe(hexlify(ASSET_A));
+    });
+
+    it('should reject a feeAssetOutputIndex that does not select a Change output', async () => {
+      const txRequest = new ScriptTransactionRequest({ feeAssetOutputIndex: 0 });
+      txRequest.addCoinOutput(Address.fromRandom(), 100, ASSET_A);
+
+      await expectToThrowFuelError(
+        () => txRequest.getFeeAssetId(ZeroBytes32),
+        new FuelError(
+          ErrorCode.INVALID_POLICY_TYPE,
+          'The FeeAsset policy must select a Change output, but output 0 is not one.'
+        )
+      );
+
+      txRequest.feeAssetOutputIndex = 5;
+      await expectToThrowFuelError(
+        () => txRequest.getFeeAssetId(ZeroBytes32),
+        new FuelError(
+          ErrorCode.INVALID_POLICY_TYPE,
+          'The FeeAsset policy must select a Change output, but output 5 is not one.'
+        )
+      );
+    });
+
+    it.each([-1, 0.1, NaN, 2])(
+      'should not serialize or sign a request with feeAssetOutputIndex %s',
+      async (feeAssetOutputIndex) => {
+        const txRequest = new ScriptTransactionRequest({ maxFee: 1000, feeAssetOutputIndex });
+        txRequest.addChangeOutput(Address.fromRandom(), ASSET_A);
+        txRequest.addChangeOutput(Address.fromRandom(), ASSET_B);
+        const error = new FuelError(
+          ErrorCode.INVALID_POLICY_TYPE,
+          `The FeeAsset policy must select a Change output, but output ${feeAssetOutputIndex} is not one.`
+        );
+
+        await expectToThrowFuelError(() => txRequest.toTransactionBytes(), error);
+        await expectToThrowFuelError(() => txRequest.getTransactionId(0), error);
+      }
+    );
+
+    it('should reject the FeeAsset policy on non-Script transactions', async () => {
+      const txRequest = transactionRequestify({
+        type: TransactionType.Blob,
+        blobId: ZeroBytes32,
+        witnessIndex: 0,
+        witnesses: [ZeroBytes32],
+        feeAssetOutputIndex: 0,
+      });
+
+      await expectToThrowFuelError(
+        () => BaseTransactionRequest.getPolicyMeta(txRequest),
+        new FuelError(
+          ErrorCode.INVALID_POLICY_TYPE,
+          'The SDK sets the FeeAsset policy on Script requests only.'
+        )
+      );
     });
   });
 });

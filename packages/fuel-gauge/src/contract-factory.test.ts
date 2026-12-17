@@ -80,6 +80,7 @@ describe('Contract Factory', () => {
         words: expect.arrayContaining([expect.any(Number)]),
       }),
       fee: expect.any(BN),
+      feeAssetId: expect.stringMatching(/^0x/),
       transaction: expect.any(Object),
     });
     expect(transactionResult.gasUsed.toNumber()).toBeGreaterThan(0);

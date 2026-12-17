@@ -11,6 +11,11 @@ export enum PolicyType {
   MaxFee = 8,
   Expiration = 16,
   Owner = 32,
+  /**
+   * Index of the Change output whose asset pays the transaction fee.
+   * Without this policy the fee is paid in the base asset.
+   */
+  FeeAsset = 64,
 }
 
 export type Policy =
@@ -19,7 +24,8 @@ export type Policy =
   | PolicyMaturity
   | PolicyMaxFee
   | PolicyExpiration
-  | PolicyOwner;
+  | PolicyOwner
+  | PolicyFeeAsset;
 
 export type PolicyTip = {
   type: PolicyType.Tip;
@@ -48,6 +54,12 @@ export type PolicyMaxFee = {
 
 export type PolicyOwner = {
   type: PolicyType.Owner;
+  data: BN;
+};
+
+export type PolicyFeeAsset = {
+  type: PolicyType.FeeAsset;
+  /** Zero-based index of the Change output whose asset pays the fee. */
   data: BN;
 };
 
@@ -102,6 +114,7 @@ export class PoliciesCoder extends Coder<Policy[], Policy[]> {
           parts.push(new NumberCoder('u32', { padToWordSize: true }).encode(data));
           break;
         case PolicyType.Owner:
+        case PolicyType.FeeAsset:
           parts.push(new BigNumberCoder('u64').encode(data));
           break;
 
@@ -161,6 +174,12 @@ export class PoliciesCoder extends Coder<Policy[], Policy[]> {
           const [owner, nextOffset] = new BigNumberCoder('u64').decode(data, o);
           o = nextOffset;
           policies.push({ type: PolicyType.Owner, data: owner });
+          break;
+        }
+        case PolicyType.FeeAsset: {
+          const [outputIndex, nextOffset] = new BigNumberCoder('u64').decode(data, o);
+          o = nextOffset;
+          policies.push({ type: PolicyType.FeeAsset, data: outputIndex });
           break;
         }
         default:
