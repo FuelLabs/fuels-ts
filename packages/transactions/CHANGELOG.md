@@ -1,5 +1,22 @@
 # Change Log
 
+## 0.105.0
+
+### Minor Changes
+
+- 668a6a7: feat!: support the FeeAsset transaction policy
+
+### Patch Changes
+
+- Updated dependencies [d1f4224]
+- Updated dependencies [f2d7a6b]
+  - @fuel-ts/utils@0.105.0
+  - @fuel-ts/math@0.105.0
+  - @fuel-ts/abi-coder@0.105.0
+  - @fuel-ts/address@0.105.0
+  - @fuel-ts/hasher@0.105.0
+  - @fuel-ts/errors@0.105.0
+
 ## 0.104.0
 
 ### Patch Changes

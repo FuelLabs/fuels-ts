@@ -1,5 +1,12 @@
 # Change Log
 
+## 0.105.0
+
+### Patch Changes
+
+- f2d7a6b: chore(deps): update dependencies with security advisories
+  - @fuel-ts/errors@0.105.0
+
 ## 0.104.0
 
 ### Patch Changes

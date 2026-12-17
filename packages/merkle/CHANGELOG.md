@@ -1,5 +1,13 @@
 # Change Log
 
+## 0.105.0
+
+### Patch Changes
+
+- Updated dependencies [f2d7a6b]
+  - @fuel-ts/math@0.105.0
+  - @fuel-ts/hasher@0.105.0
+
 ## 0.104.0
 
 ### Patch Changes
