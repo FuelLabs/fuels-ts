@@ -5,7 +5,7 @@
 /* eslint-disable @typescript-eslint/consistent-type-imports */
 
 /*
-  Fuels version: 0.104.0
+  Fuels version: 0.105.0
 */
 
 export { Src14OwnedProxy } from './Src14OwnedProxy';
