@@ -1,5 +1,16 @@
 # @fuel-ts/abi-typegen
 
+## 0.105.0
+
+### Patch Changes
+
+- f2d7a6b: chore(deps): update dependencies with security advisories
+- Updated dependencies [d1f4224]
+- Updated dependencies [f2d7a6b]
+  - @fuel-ts/utils@0.105.0
+  - @fuel-ts/errors@0.105.0
+  - @fuel-ts/versions@0.105.0
+
 ## 0.104.0
 
 ### Patch Changes

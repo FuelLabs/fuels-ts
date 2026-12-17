@@ -1,5 +1,14 @@
 # create-fuels
 
+## 0.105.0
+
+### Patch Changes
+
+- d1f4224: fix: make npm create fuels install and make the vitest peer optional
+- f2d7a6b: chore(deps): update dependencies with security advisories
+  - @fuel-ts/errors@0.105.0
+  - @fuel-ts/versions@0.105.0
+
 ## 0.104.0
 
 ### Patch Changes

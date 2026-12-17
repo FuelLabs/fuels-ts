@@ -1,5 +1,14 @@
 # Change Log
 
+## 0.105.0
+
+### Patch Changes
+
+- Updated dependencies [d1f4224]
+- Updated dependencies [f2d7a6b]
+  - @fuel-ts/utils@0.105.0
+  - @fuel-ts/crypto@0.105.0
+
 ## 0.104.0
 
 ### Patch Changes

@@ -1,5 +1,20 @@
 # Change Log
 
+## 0.105.0
+
+### Patch Changes
+
+- Updated dependencies [d1f4224]
+- Updated dependencies [f2d7a6b]
+- Updated dependencies [668a6a7]
+  - @fuel-ts/utils@0.105.0
+  - @fuel-ts/math@0.105.0
+  - @fuel-ts/account@0.105.0
+  - @fuel-ts/transactions@0.105.0
+  - @fuel-ts/abi-coder@0.105.0
+  - @fuel-ts/program@0.105.0
+  - @fuel-ts/errors@0.105.0
+
 ## 0.104.0
 
 ### Patch Changes
