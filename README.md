@@ -51,7 +51,7 @@ $ npm create fuels
 
 ```console
 $ npm install fuels --save
-$ npm fuels --help
+$ npx fuels --help
 
 Commands:
   init [options]      Create a sample `fuel.config.ts` file
