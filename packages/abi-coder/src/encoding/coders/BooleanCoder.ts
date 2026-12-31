@@ -35,13 +35,19 @@ export class BooleanCoder extends Coder<boolean, boolean> {
       throw new FuelError(ErrorCode.DECODE_ERROR, `Invalid boolean data size.`);
     }
 
-    const bytes = bn(data.slice(offset, offset + this.encodedLength));
+    const bytes = data.slice(offset, offset + this.encodedLength);
 
-    if (bytes.isZero()) {
+    if (bytes.length !== this.encodedLength) {
+      throw new FuelError(ErrorCode.DECODE_ERROR, `Invalid boolean byte data size.`);
+    }
+
+    const decoded = bn(bytes);
+
+    if (decoded.isZero()) {
       return [false, offset + this.encodedLength];
     }
 
-    if (!bytes.eq(bn(1))) {
+    if (!decoded.eq(bn(1))) {
       throw new FuelError(ErrorCode.DECODE_ERROR, `Invalid boolean value.`);
     }
 
