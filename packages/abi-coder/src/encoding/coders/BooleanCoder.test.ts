@@ -116,4 +116,27 @@ describe('BooleanCoder', () => {
       new FuelError(ErrorCode.DECODE_ERROR, 'Invalid boolean data size.')
     );
   });
+
+  it('throws when there are not enough bytes left at the offset', async () => {
+    // One byte of data, but the boolean is read starting at offset 1, so no
+    // bytes remain for it. Without a per-offset check this silently decodes
+    // to `false` instead of erroring.
+    const input = new Uint8Array([1]);
+
+    await expectToThrowFuelError(
+      () => coder.decode(input, 1),
+      new FuelError(ErrorCode.DECODE_ERROR, 'Invalid boolean byte data size.')
+    );
+  });
+
+  it('throws when there are not enough bytes left at the offset [padded]', async () => {
+    // Eight bytes of data, but the padded boolean needs a full word starting
+    // at offset 1, leaving only seven bytes available.
+    const input = new Uint8Array(8);
+
+    await expectToThrowFuelError(
+      () => paddedCoder.decode(input, 1),
+      new FuelError(ErrorCode.DECODE_ERROR, 'Invalid boolean byte data size.')
+    );
+  });
 });
